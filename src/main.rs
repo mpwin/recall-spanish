@@ -18,8 +18,11 @@ impl App {
     }
 
     fn handle_event(&mut self, event: crossterm::event::Event) {
-        if event.is_key_press() {
-            self.active = false;
+        let Some(key) = event.as_key_press_event() else { return; };
+
+        match key.code {
+            crossterm::event::KeyCode::Char('q') => self.active = false,
+            _ => {}
         }
     }
 }
