@@ -2,7 +2,13 @@ use std::fs;
 use std::path::Path;
 
 use rand::{rngs::ThreadRng, RngExt};
-use ratatui::{crossterm, DefaultTerminal, Frame};
+use ratatui::{
+    crossterm::event,
+    layout::{Constraint, Flex, Layout},
+    widgets::{Block, Padding, Paragraph},
+    DefaultTerminal,
+    Frame,
+};
 use saphyr::{LoadableYamlNode, Yaml};
 
 struct App {
@@ -24,13 +30,13 @@ impl App {
         }
     }
 
-    fn handle_event(&mut self, event: crossterm::event::Event) {
+    fn handle_event(&mut self, event: event::Event) {
         let Some(key) = event.as_key_press_event() else { return; };
 
         match key.code {
-            crossterm::event::KeyCode::Char('q') => self.active = false,
-            crossterm::event::KeyCode::Down => self.next_vocab(),
-            crossterm::event::KeyCode::Right => self.reveal(),
+            event::KeyCode::Char('q') => self.active = false,
+            event::KeyCode::Down => self.next_vocab(),
+            event::KeyCode::Right => self.reveal(),
             _ => {}
         }
     }
@@ -111,7 +117,7 @@ fn run(terminal: &mut DefaultTerminal) {
     while app.active {
         terminal.draw(|frame| render(frame, &app));
 
-        if let Ok(event) = crossterm::event::read() {
+        if let Ok(event) = event::read() {
             app.handle_event(event);
         }
     }
@@ -125,15 +131,15 @@ fn render(frame: &mut Frame, app: &App) {
         word.translation.clone()
     };
 
-    let [vertical] = ratatui::layout::Layout::vertical([ratatui::layout::Constraint::Length(3)])
-        .flex(ratatui::layout::Flex::Center)
+    let [vertical] = Layout::vertical([Constraint::Length(3)])
+        .flex(Flex::Center)
         .areas(frame.area());
-    let [box_area] = ratatui::layout::Layout::horizontal([ratatui::layout::Constraint::Length(50)])
-        .flex(ratatui::layout::Flex::Center)
+    let [box_area] = Layout::horizontal([Constraint::Length(50)])
+        .flex(Flex::Center)
         .areas(vertical);
 
-    let paragraph = ratatui::widgets::Paragraph::new(text)
-        .block(ratatui::widgets::Block::bordered().padding(ratatui::widgets::Padding::left(1)));
+    let paragraph = Paragraph::new(text)
+        .block(Block::bordered().padding(Padding::left(1)));
 
     frame.render_widget(paragraph, box_area);
 }
