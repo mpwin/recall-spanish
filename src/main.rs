@@ -7,6 +7,7 @@ use saphyr::{LoadableYamlNode, Yaml};
 struct App {
     active: bool,
     vocabulary: Vec<Vocab>,
+    current: usize,
 }
 
 impl App {
@@ -14,6 +15,7 @@ impl App {
         App {
             active: true,
             vocabulary,
+            current: 0,
         }
     }
 
@@ -22,8 +24,17 @@ impl App {
 
         match key.code {
             crossterm::event::KeyCode::Char('q') => self.active = false,
+            crossterm::event::KeyCode::Down => self.next_vocab(),
             _ => {}
         }
+    }
+
+    fn current_vocab(&self) -> &Vocab {
+        &self.vocabulary[self.current]
+    }
+
+    fn next_vocab(&mut self) {
+        self.current = (self.current + 1) % self.vocabulary.len();
     }
 }
 
@@ -96,16 +107,5 @@ fn run(terminal: &mut DefaultTerminal) {
 }
 
 fn render(frame: &mut Frame, app: &App) {
-    let layout = ratatui::layout::Layout::default()
-        .direction(ratatui::layout::Direction::Vertical)
-        .constraints(vec![
-            ratatui::layout::Constraint::Length(1),
-            ratatui::layout::Constraint::Length(1),
-            ratatui::layout::Constraint::Length(1),
-        ])
-        .split(frame.area());
-
-    frame.render_widget(app.vocabulary[0].word().text.as_str(), layout[0]);
-    frame.render_widget(app.vocabulary[1].word().text.as_str(), layout[1]);
-    frame.render_widget(app.vocabulary[2].word().text.as_str(), layout[2]);
+    frame.render_widget(app.current_vocab().word().translation.as_str(), frame.area());
 }
