@@ -1,4 +1,8 @@
+use std::fs;
+use std::path::Path;
+
 use ratatui::{crossterm, DefaultTerminal, Frame};
+use saphyr::{LoadableYamlNode, Yaml};
 
 struct App {
     active: bool,
@@ -45,13 +49,38 @@ fn main() {
     ratatui::run(run);
 }
 
-fn run(terminal: &mut DefaultTerminal) {
-    let vocabulary = vec![
-        Vocab::Adjective(Word { text: "adj".into(), translation: "adj trans".into() }),
-        Vocab::Noun(Word { text: "noun".into(), translation: "noun trans".into() }),
-        Vocab::Verb(Word { text: "verb".into(), translation: "verb trans".into() }),
-    ];
+fn load_vocab_from_yaml(path: &Path) -> Vec<Vocab> {
+    let source = fs::read_to_string(path).unwrap();
+    let yaml_docs = Yaml::load_from_str(&source).unwrap();
 
+    let doc = &yaml_docs[0];
+    // let adjectives = &doc[0]["Adjectives"];
+    let nouns = &doc[0]["Nouns"];
+    let verbs = &doc[1]["Verbs"];
+
+    let mut vocab = Vec::new();
+
+    // for entry in adjectives.as_vec().unwrap() {
+    //     let es = entry["es"].as_str().unwrap();
+    //     let en = entry["en"].as_str().unwrap();
+    //     vocab.push(Vocab::Adjective(Word { text: es.to_string(), translation: en.to_string() }));
+    // }
+    for entry in nouns.as_vec().unwrap() {
+        let es = entry["es"].as_str().unwrap();
+        let en = entry["en"].as_str().unwrap();
+        vocab.push(Vocab::Noun(Word { text: es.to_string(), translation: en.to_string() }));
+    }
+    for entry in verbs.as_vec().unwrap() {
+        let es = entry["es"].as_str().unwrap();
+        let en = entry["en"].as_str().unwrap();
+        vocab.push(Vocab::Verb(Word { text: es.to_string(), translation: en.to_string() }));
+    }
+
+    vocab
+}
+
+fn run(terminal: &mut DefaultTerminal) {
+    let vocabulary = load_vocab_from_yaml(Path::new("Spanish.yaml"));
     let mut app = App::new(vocabulary);
 
     while app.active {
