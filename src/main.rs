@@ -77,7 +77,10 @@ impl Vocab {
 }
 
 fn main() {
-    ratatui::run(run);
+    let vocabulary = load_vocab_from_yaml(Path::new("Spanish.yaml"));
+    let mut app = App::new(vocabulary);
+
+    ratatui::run(|terminal| run(terminal, &mut app));
 }
 
 fn load_vocab_from_yaml(path: &Path) -> Vec<Vocab> {
@@ -110,12 +113,9 @@ fn load_vocab_from_yaml(path: &Path) -> Vec<Vocab> {
     vocab
 }
 
-fn run(terminal: &mut DefaultTerminal) {
-    let vocabulary = load_vocab_from_yaml(Path::new("Spanish.yaml"));
-    let mut app = App::new(vocabulary);
-
+fn run(terminal: &mut DefaultTerminal, app: &mut App) {
     while app.active {
-        terminal.draw(|frame| render(frame, &app));
+        terminal.draw(|frame| render(frame, app));
 
         if let Ok(event) = event::read() {
             app.handle_event(event);
