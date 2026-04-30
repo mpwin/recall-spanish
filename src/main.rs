@@ -1,6 +1,7 @@
 use std::fs;
 use std::path::Path;
 
+use rand::{rngs::ThreadRng, RngExt};
 use ratatui::{crossterm, DefaultTerminal, Frame};
 use saphyr::{LoadableYamlNode, Yaml};
 
@@ -9,6 +10,7 @@ struct App {
     vocabulary: Vec<Vocab>,
     current: usize,
     revealed: bool,
+    rng: ThreadRng,
 }
 
 impl App {
@@ -18,6 +20,7 @@ impl App {
             vocabulary,
             current: 0,
             revealed: false,
+            rng: rand::rng(),
         }
     }
 
@@ -37,7 +40,7 @@ impl App {
     }
 
     fn next_vocab(&mut self) {
-        self.current = (self.current + 1) % self.vocabulary.len();
+        self.current = self.rng.random_range(0..self.vocabulary.len());
         self.revealed = false;
     }
 
