@@ -125,5 +125,15 @@ fn render(frame: &mut Frame, app: &App) {
         word.translation.clone()
     };
 
-    frame.render_widget(text.as_str(), frame.area());
+    let [vertical] = ratatui::layout::Layout::vertical([ratatui::layout::Constraint::Length(3)])
+        .flex(ratatui::layout::Flex::Center)
+        .areas(frame.area());
+    let [box_area] = ratatui::layout::Layout::horizontal([ratatui::layout::Constraint::Length(50)])
+        .flex(ratatui::layout::Flex::Center)
+        .areas(vertical);
+
+    let paragraph = ratatui::widgets::Paragraph::new(text)
+        .block(ratatui::widgets::Block::bordered().padding(ratatui::widgets::Padding::left(1)));
+
+    frame.render_widget(paragraph, box_area);
 }
