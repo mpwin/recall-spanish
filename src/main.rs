@@ -8,6 +8,7 @@ struct App {
     active: bool,
     vocabulary: Vec<Vocab>,
     current: usize,
+    revealed: bool,
 }
 
 impl App {
@@ -16,6 +17,7 @@ impl App {
             active: true,
             vocabulary,
             current: 0,
+            revealed: false,
         }
     }
 
@@ -25,6 +27,7 @@ impl App {
         match key.code {
             crossterm::event::KeyCode::Char('q') => self.active = false,
             crossterm::event::KeyCode::Down => self.next_vocab(),
+            crossterm::event::KeyCode::Right => self.reveal(),
             _ => {}
         }
     }
@@ -35,6 +38,11 @@ impl App {
 
     fn next_vocab(&mut self) {
         self.current = (self.current + 1) % self.vocabulary.len();
+        self.revealed = false;
+    }
+
+    fn reveal(&mut self) {
+        self.revealed = true;
     }
 }
 
@@ -107,5 +115,12 @@ fn run(terminal: &mut DefaultTerminal) {
 }
 
 fn render(frame: &mut Frame, app: &App) {
-    frame.render_widget(app.current_vocab().word().translation.as_str(), frame.area());
+    let word = app.current_vocab().word();
+    let text = if app.revealed {
+        format!("{} | {}", word.translation, word.text)
+    } else {
+        word.translation.clone()
+    };
+
+    frame.render_widget(text.as_str(), frame.area());
 }
