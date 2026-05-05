@@ -21,12 +21,15 @@ struct App {
 
 impl App {
     fn new(vocabulary: Vec<Vocab>) -> App {
+        let mut rng = rand::rng();
+        let current = rng.random_range(0..vocabulary.len());
+
         App {
             active: true,
             vocabulary,
-            current: 0,
+            current,
             revealed: false,
-            rng: rand::rng(),
+            rng,
         }
     }
 
