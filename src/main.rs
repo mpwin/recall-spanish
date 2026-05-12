@@ -89,28 +89,27 @@ fn main() {
 fn load_vocab_from_yaml(path: &Path) -> Vec<Vocab> {
     let source = fs::read_to_string(path).unwrap();
     let yaml_docs = Yaml::load_from_str(&source).unwrap();
-
     let doc = &yaml_docs[0];
-    // let adjectives = &doc[0]["Adjectives"];
-    let nouns = &doc[0]["Nouns"];
-    let verbs = &doc[1]["Verbs"];
-
     let mut vocab = Vec::new();
 
-    // for entry in adjectives.as_vec().unwrap() {
-    //     let es = entry["es"].as_str().unwrap();
-    //     let en = entry["en"].as_str().unwrap();
-    //     vocab.push(Vocab::Adjective(Word { text: es.to_string(), translation: en.to_string() }));
-    // }
-    for entry in nouns.as_vec().unwrap() {
-        let es = entry["es"].as_str().unwrap();
-        let en = entry["en"].as_str().unwrap();
-        vocab.push(Vocab::Noun(Word { text: es.to_string(), translation: en.to_string() }));
-    }
-    for entry in verbs.as_vec().unwrap() {
-        let es = entry["es"].as_str().unwrap();
-        let en = entry["en"].as_str().unwrap();
-        vocab.push(Vocab::Verb(Word { text: es.to_string(), translation: en.to_string() }));
+    for section in doc.as_vec().unwrap() {
+        for (key, entries) in section.as_mapping().unwrap() {
+            let category = key.as_str().unwrap();
+
+            for entry in entries.as_vec().unwrap() {
+                let word = Word {
+                    text: entry["es"].as_str().unwrap().to_string(),
+                    translation: entry["en"].as_str().unwrap().to_string(),
+                };
+
+                match category {
+                    "Adjectives" => vocab.push(Vocab::Adjective(word)),
+                    "Nouns" => vocab.push(Vocab::Noun(word)),
+                    "Verbs" => vocab.push(Vocab::Verb(word)),
+                    _ => {}
+                }
+            }
+        }
     }
 
     vocab
