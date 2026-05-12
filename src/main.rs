@@ -80,7 +80,8 @@ impl Vocab {
 }
 
 fn main() {
-    let vocabulary = load_vocab_from_yaml(Path::new("Spanish.yaml"));
+    let path = std::env::args().nth(1).expect("path argument is required");
+    let vocabulary = load_vocab_from_yaml(Path::new(&path));
     let mut app = App::new(vocabulary);
 
     ratatui::run(|terminal| run(terminal, &mut app));
