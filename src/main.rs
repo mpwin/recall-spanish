@@ -50,7 +50,8 @@ impl App {
     }
 
     fn next_vocab(&mut self) {
-        self.current = self.rng.random_range(0..self.vocabulary.len());
+        let next = self.rng.random_range(0..self.vocabulary.len() - 1);
+        self.current = if next >= self.current { next + 1 } else { next };
         self.revealed = false;
     }
 
