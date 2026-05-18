@@ -5,6 +5,7 @@ use rand::{rngs::ThreadRng, RngExt};
 use ratatui::{
     crossterm::event,
     layout::{Constraint, Flex, Layout},
+    text::{Line},
     widgets::{Block, Padding, Paragraph},
     DefaultTerminal,
     Frame,
@@ -70,6 +71,14 @@ enum Vocab {
 }
 
 impl Vocab {
+    fn category(&self) -> &str {
+        match self {
+            Vocab::Adjective(_) => "Adjective",
+            Vocab::Noun(_) => "Noun",
+            Vocab::Verb(_) => "Verb",
+        }
+    }
+
     fn word(&self) -> &Word {
         match self {
             Vocab::Adjective(word) => word,
@@ -127,8 +136,11 @@ fn run(terminal: &mut DefaultTerminal, app: &mut App) {
 }
 
 fn render(frame: &mut Frame, app: &App) {
-    let word = app.current_vocab().word();
-    let text = if app.revealed {
+    let vocab = app.current_vocab();
+    let category = vocab.category();
+    let word = vocab.word();
+
+    let word_text = if app.revealed {
         format!("{} | {}", word.translation, word.text)
     } else {
         word.translation.clone()
@@ -141,8 +153,11 @@ fn render(frame: &mut Frame, app: &App) {
         .flex(Flex::Center)
         .areas(vertical);
 
-    let paragraph = Paragraph::new(text)
-        .block(Block::bordered().padding(Padding::left(1)));
+    let block = Block::bordered()
+        .title(Line::from(format!(" {} ", category)).centered())
+        .padding(Padding::left(1));
+
+    let paragraph = Paragraph::new(word_text).block(block);
 
     frame.render_widget(paragraph, box_area);
 }
