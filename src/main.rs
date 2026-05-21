@@ -42,7 +42,7 @@ impl App {
         match key.code {
             event::KeyCode::Char('q') => self.active = false,
             event::KeyCode::Down => self.next_vocab(),
-            event::KeyCode::Right => self.reveal(),
+            event::KeyCode::Right => self.revealed = true,
             _ => {}
         }
     }
@@ -56,10 +56,6 @@ impl App {
         self.current = if next >= self.current { next + 1 } else { next };
         self.revealed = false;
         self.count += 1;
-    }
-
-    fn reveal(&mut self) {
-        self.revealed = true;
     }
 }
 
