@@ -131,7 +131,7 @@ fn load_vocab_from_yaml(path: &Path) -> Vec<Vocab> {
 
 fn run(terminal: &mut DefaultTerminal, app: &mut App) {
     while app.active {
-        terminal.draw(|frame| render(frame, app));
+        let _ = terminal.draw(|frame| render(frame, app));
 
         if let Ok(event) = event::read() {
             app.handle_event(event);
