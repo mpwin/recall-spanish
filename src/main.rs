@@ -4,7 +4,7 @@ use std::path::Path;
 use rand::{rngs::ThreadRng, RngExt};
 use ratatui::{
     crossterm::event,
-    layout::{Constraint, Flex, Layout},
+    layout::{Alignment, Constraint, Flex, Layout},
     text::{Line},
     widgets::{Block, Padding, Paragraph},
     DefaultTerminal,
@@ -17,6 +17,7 @@ struct App {
     vocabulary: Vec<Vocab>,
     current: usize,
     revealed: bool,
+    count: usize,
     rng: ThreadRng,
 }
 
@@ -30,6 +31,7 @@ impl App {
             vocabulary,
             current,
             revealed: false,
+            count: 1,
             rng,
         }
     }
@@ -53,6 +55,7 @@ impl App {
         let next = self.rng.random_range(0..self.vocabulary.len() - 1);
         self.current = if next >= self.current { next + 1 } else { next };
         self.revealed = false;
+        self.count += 1;
     }
 
     fn reveal(&mut self) {
@@ -147,18 +150,24 @@ fn render(frame: &mut Frame, app: &App) {
         word.translation.clone()
     };
 
-    let [vertical] = Layout::vertical([Constraint::Length(3)])
+    let [card_vert, counter_vert] = Layout::vertical([Constraint::Length(3), Constraint::Length(1)])
         .flex(Flex::Center)
         .areas(frame.area());
-    let [box_area] = Layout::horizontal([Constraint::Length(50)])
+    let [card_area] = Layout::horizontal([Constraint::Length(50)])
         .flex(Flex::Center)
-        .areas(vertical);
+        .areas(card_vert);
+    let [counter_area] = Layout::horizontal([Constraint::Length(50)])
+        .flex(Flex::Center)
+        .areas(counter_vert);
 
-    let block = Block::bordered()
+    let card_block = Block::bordered()
         .title(Line::from(format!(" {} ", category)).centered())
         .padding(Padding::left(1));
+    let card_text = Paragraph::new(word_text).block(card_block);
+    frame.render_widget(card_text, card_area);
 
-    let paragraph = Paragraph::new(word_text).block(block);
-
-    frame.render_widget(paragraph, box_area);
+    let counter = Paragraph::new(format!("{}", app.count))
+        .alignment(Alignment::Right)
+        .block(Block::new().padding(Padding::right(1)));
+    frame.render_widget(counter, counter_area);
 }
