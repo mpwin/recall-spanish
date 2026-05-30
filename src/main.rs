@@ -60,8 +60,8 @@ impl App {
 }
 
 struct Word {
-    text: String,
-    translation: String,
+    spanish: String,
+    english: String,
 }
 
 enum Vocab {
@@ -108,8 +108,8 @@ fn load_vocab_from_yaml(path: &Path) -> Vec<Vocab> {
 
             for entry in entries.as_vec().unwrap() {
                 let word = Word {
-                    text: entry["es"].as_str().unwrap().to_string(),
-                    translation: entry["en"].as_str().unwrap().to_string(),
+                    spanish: entry["es"].as_str().unwrap().to_string(),
+                    english: entry["en"].as_str().unwrap().to_string(),
                 };
 
                 match category {
@@ -141,9 +141,9 @@ fn render(frame: &mut Frame, app: &App) {
     let word = vocab.word();
 
     let word_text = if app.revealed {
-        format!("{} | {}", word.translation, word.text)
+        format!("{} | {}", word.english, word.spanish)
     } else {
-        word.translation.clone()
+        word.english.clone()
     };
 
     let [card_vert, counter_vert] = Layout::vertical([Constraint::Length(3), Constraint::Length(1)])
