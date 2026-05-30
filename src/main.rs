@@ -64,9 +64,29 @@ struct Word {
     english: String,
 }
 
+impl Word {
+    fn from_yaml(entry: &Yaml) -> Word {
+        Word {
+            spanish: entry["es"].as_str().unwrap().to_string(),
+            english: entry["en"].as_str().unwrap().to_string(),
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+enum Gender {
+    Masculine,
+    Feminine,
+}
+
+struct Noun {
+    word: Word,
+    gender: Gender,
+}
+
 enum Vocab {
     Adjective(Word),
-    Noun(Word),
+    Noun(Noun),
     Verb(Word),
 }
 
@@ -82,7 +102,7 @@ impl Vocab {
     fn word(&self) -> &Word {
         match self {
             Vocab::Adjective(word) => word,
-            Vocab::Noun(word) => word,
+            Vocab::Noun(noun) => &noun.word,
             Vocab::Verb(word) => word,
         }
     }
@@ -106,18 +126,35 @@ fn load_vocab_from_yaml(path: &Path) -> Vec<Vocab> {
         for (key, entries) in section.as_mapping().unwrap() {
             let category = key.as_str().unwrap();
 
-            for entry in entries.as_vec().unwrap() {
-                let word = Word {
-                    spanish: entry["es"].as_str().unwrap().to_string(),
-                    english: entry["en"].as_str().unwrap().to_string(),
-                };
-
-                match category {
-                    "Adjectives" => vocab.push(Vocab::Adjective(word)),
-                    "Nouns" => vocab.push(Vocab::Noun(word)),
-                    "Verbs" => vocab.push(Vocab::Verb(word)),
-                    _ => {}
+            match category {
+                "Adjectives" => {
+                    for entry in entries.as_vec().unwrap() {
+                        vocab.push(Vocab::Adjective(Word::from_yaml(entry)));
+                    }
                 }
+                "Nouns" => {
+                    for gender_group in entries.as_vec().unwrap() {
+                        for (gender_key, gender_entries) in gender_group.as_mapping().unwrap() {
+                            let gender = match gender_key.as_str().unwrap() {
+                                "Masculine" => Gender::Masculine,
+                                "Feminine" => Gender::Feminine,
+                                _ => continue,
+                            };
+                            for entry in gender_entries.as_vec().unwrap() {
+                                vocab.push(Vocab::Noun(Noun {
+                                    word: Word::from_yaml(entry),
+                                    gender
+                                }));
+                            }
+                        }
+                    }
+                }
+                "Verbs" => {
+                    for entry in entries.as_vec().unwrap() {
+                        vocab.push(Vocab::Verb(Word::from_yaml(entry)));
+                    }
+                }
+                _ => {}
             }
         }
     }
