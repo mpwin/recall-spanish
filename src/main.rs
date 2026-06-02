@@ -74,9 +74,22 @@ impl Word {
 }
 
 #[derive(Clone, Copy)]
+enum Ending {
+    Ar,
+    Er,
+    Ir,
+}
+
+#[derive(Clone, Copy)]
 enum Gender {
     Masculine,
     Feminine,
+}
+
+enum Regularity {
+    Regular,
+    Orthographic,
+    Irregular,
 }
 
 struct Noun {
@@ -84,10 +97,16 @@ struct Noun {
     gender: Gender,
 }
 
+struct Verb {
+    word: Word,
+    ending: Ending,
+    regularity: Regularity,
+}
+
 enum Vocab {
     Adjective(Word),
     Noun(Noun),
-    Verb(Word),
+    Verb(Verb),
 }
 
 impl Vocab {
@@ -103,7 +122,7 @@ impl Vocab {
         match self {
             Vocab::Adjective(word) => word,
             Vocab::Noun(noun) => &noun.word,
-            Vocab::Verb(word) => word,
+            Vocab::Verb(verb) => &verb.word,
         }
     }
 }
@@ -150,8 +169,27 @@ fn load_vocab_from_yaml(path: &Path) -> Vec<Vocab> {
                     }
                 }
                 "Verbs" => {
-                    for entry in entries.as_vec().unwrap() {
-                        vocab.push(Vocab::Verb(Word::from_yaml(entry)));
+                    for ending_group in entries.as_vec().unwrap() {
+                        for (ending_key, ending_entries) in ending_group.as_mapping().unwrap() {
+                            let ending = match ending_key.as_str().unwrap() {
+                                "ar" => Ending::Ar,
+                                "er" => Ending::Er,
+                                "ir" => Ending::Ir,
+                                _ => continue,
+                            };
+                            for entry in ending_entries.as_vec().unwrap() {
+                                let regularity = match entry.as_mapping_get("reg").and_then(Yaml::as_str) {
+                                    Some("orthographic") => Regularity::Orthographic,
+                                    Some("irregular") => Regularity::Irregular,
+                                    _ => Regularity::Regular,
+                                };
+                                vocab.push(Vocab::Verb(Verb {
+                                    word: Word::from_yaml(entry),
+                                    ending,
+                                    regularity,
+                                }));
+                            }
+                        }
                     }
                 }
                 _ => {}
