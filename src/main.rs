@@ -16,6 +16,7 @@ struct App {
     active: bool,
     vocabulary: Vec<Vocab>,
     current: usize,
+    tense: Tense,
     revealed: bool,
     count: usize,
     rng: ThreadRng,
@@ -25,11 +26,13 @@ impl App {
     fn new(vocabulary: Vec<Vocab>) -> App {
         let mut rng = rand::rng();
         let current = rng.random_range(0..vocabulary.len());
+        let tense = Tense::ALL[rng.random_range(0..Tense::ALL.len())];
 
         App {
             active: true,
             vocabulary,
             current,
+            tense,
             revealed: false,
             count: 1,
             rng,
@@ -56,6 +59,10 @@ impl App {
         self.current = if next >= self.current { next + 1 } else { next };
         self.revealed = false;
         self.count += 1;
+
+        if self.current_vocab().category() == "Verb" {
+            self.tense = Tense::ALL[self.rng.random_range(0..Tense::ALL.len())];
+        }
     }
 }
 
@@ -90,6 +97,32 @@ enum Regularity {
     Regular,
     Orthographic,
     Irregular,
+}
+
+#[derive(Clone, Copy)]
+enum Tense {
+    Future,
+    Imperfect,
+    Present,
+    Preterite,
+}
+
+impl Tense {
+    const ALL: [Tense; 4] = [
+        Tense::Future,
+        Tense::Imperfect,
+        Tense::Present,
+        Tense::Preterite,
+    ];
+
+    fn label(&self) -> &str {
+        match self {
+            Tense::Future => "Future",
+            Tense::Imperfect => "Imperfect",
+            Tense::Present => "Present",
+            Tense::Preterite => "Preterite",
+        }
+    }
 }
 
 struct Noun {
@@ -221,21 +254,26 @@ fn render(frame: &mut Frame, app: &App) {
         word.english.clone()
     };
 
-    let [card_vert, counter_vert] = Layout::vertical([Constraint::Length(3), Constraint::Length(1)])
+    let [card_vert, bottom_vert] = Layout::vertical([Constraint::Length(3), Constraint::Length(1)])
         .flex(Flex::Center)
         .areas(frame.area());
     let [card_area] = Layout::horizontal([Constraint::Length(50)])
         .flex(Flex::Center)
         .areas(card_vert);
-    let [counter_area] = Layout::horizontal([Constraint::Length(50)])
+    let [tense_area, counter_area] = Layout::horizontal([Constraint::Length(25), Constraint::Length(25)])
         .flex(Flex::Center)
-        .areas(counter_vert);
+        .areas(bottom_vert);
 
     let card_block = Block::bordered()
         .title(Line::from(format!(" {} ", category)).centered())
         .padding(Padding::left(1));
     let card_text = Paragraph::new(word_text).block(card_block);
     frame.render_widget(card_text, card_area);
+
+    if category == "Verb" && app.revealed {
+        let tense = Paragraph::new(format!(" {}", app.tense.label()));
+        frame.render_widget(tense, tense_area);
+    }
 
     let counter = Paragraph::new(format!("{}", app.count))
         .alignment(Alignment::Right)
