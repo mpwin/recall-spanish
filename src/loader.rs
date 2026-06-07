@@ -1,0 +1,79 @@
+use std::fs;
+use std::path::Path;
+
+use saphyr::{LoadableYamlNode, Yaml};
+
+use crate::vocab::{
+    Ending,
+    Gender,
+    Noun,
+    Regularity,
+    Verb,
+    Vocab,
+    Word,
+};
+
+pub fn load_vocab_from_yaml(path: &Path) -> Vec<Vocab> {
+    let source = fs::read_to_string(path).unwrap();
+    let yaml_docs = Yaml::load_from_str(&source).unwrap();
+    let doc = &yaml_docs[0];
+    let mut vocab = Vec::new();
+
+    for section in doc.as_vec().unwrap() {
+        for (key, entries) in section.as_mapping().unwrap() {
+            let category = key.as_str().unwrap();
+
+            match category {
+                "Adjectives" => {
+                    for entry in entries.as_vec().unwrap() {
+                        vocab.push(Vocab::Adjective(Word::from_yaml(entry)));
+                    }
+                }
+                "Nouns" => {
+                    for gender_group in entries.as_vec().unwrap() {
+                        for (gender_key, gender_entries) in gender_group.as_mapping().unwrap() {
+                            let gender = match gender_key.as_str().unwrap() {
+                                "Masculine" => Gender::Masculine,
+                                "Feminine" => Gender::Feminine,
+                                _ => continue,
+                            };
+                            for entry in gender_entries.as_vec().unwrap() {
+                                vocab.push(Vocab::Noun(Noun {
+                                    word: Word::from_yaml(entry),
+                                    gender
+                                }));
+                            }
+                        }
+                    }
+                }
+                "Verbs" => {
+                    for ending_group in entries.as_vec().unwrap() {
+                        for (ending_key, ending_entries) in ending_group.as_mapping().unwrap() {
+                            let ending = match ending_key.as_str().unwrap() {
+                                "ar" => Ending::Ar,
+                                "er" => Ending::Er,
+                                "ir" => Ending::Ir,
+                                _ => continue,
+                            };
+                            for entry in ending_entries.as_vec().unwrap() {
+                                let regularity = match entry.as_mapping_get("reg").and_then(Yaml::as_str) {
+                                    Some("orthographic") => Regularity::Orthographic,
+                                    Some("irregular") => Regularity::Irregular,
+                                    _ => Regularity::Regular,
+                                };
+                                vocab.push(Vocab::Verb(Verb {
+                                    word: Word::from_yaml(entry),
+                                    ending,
+                                    regularity,
+                                }));
+                            }
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+
+    vocab
+}
