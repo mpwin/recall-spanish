@@ -59,6 +59,12 @@ pub struct Verb {
     pub conjugations: HashMap<Tense, [String; 6]>,
 }
 
+impl Verb {
+    pub fn has_conjugation(&self, tense: Tense) -> bool {
+        self.conjugations.contains_key(&tense)
+    }
+}
+
 pub enum Vocab {
     Adjective(Word),
     Noun(Noun),
@@ -79,6 +85,13 @@ impl Vocab {
             Vocab::Adjective(word) => word,
             Vocab::Noun(noun) => &noun.word,
             Vocab::Verb(verb) => &verb.word,
+        }
+    }
+
+    pub fn as_verb(&self) -> Option<&Verb> {
+        match self {
+            Vocab::Verb(verb) => Some(verb),
+            _ => None,
         }
     }
 

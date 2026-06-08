@@ -46,9 +46,13 @@ fn render(frame: &mut Frame, app: &App) {
     let card_text = Paragraph::new(word_text).block(card_block);
     frame.render_widget(card_text, card_area);
 
-    if vocab.is_verb() && app.revealed {
-        let tense = Paragraph::new(format!(" {}", app.tense.label()));
-        frame.render_widget(tense, tense_area);
+    if app.revealed && let Some(verb) = vocab.as_verb() {
+        let tense = if verb.has_conjugation(app.tense) {
+            format!(" {} ->", app.tense.label())
+        } else {
+            format!(" {}", app.tense.label())
+        };
+        frame.render_widget(Line::from(tense), tense_area);
     }
 
     let counter = Paragraph::new(format!("{}", app.count))
