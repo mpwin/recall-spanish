@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use saphyr::Yaml;
 
 #[derive(Clone, Copy)]
@@ -24,7 +26,7 @@ pub enum Regularity {
     Irregular,
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Eq, Hash, PartialEq)]
 pub enum Tense {
     Future,
     Imperfect,
@@ -54,6 +56,7 @@ pub struct Verb {
     pub word: Word,
     pub ending: Ending,
     pub regularity: Regularity,
+    pub conjugations: HashMap<Tense, [String; 6]>,
 }
 
 pub enum Vocab {

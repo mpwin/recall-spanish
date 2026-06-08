@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::fs;
 use std::path::Path;
 
@@ -8,6 +9,7 @@ use crate::vocab::{
     Gender,
     Noun,
     Regularity,
+    Tense,
     Verb,
     Vocab,
     Word,
@@ -61,10 +63,28 @@ pub fn load_vocab_from_yaml(path: &Path) -> Vec<Vocab> {
                                     Some("irregular") => Regularity::Irregular,
                                     _ => Regularity::Regular,
                                 };
+                                let mut conjugations = HashMap::new();
+                                if let Some(conj) = entry.as_mapping_get("conj").and_then(Yaml::as_mapping) {
+                                    for (tense_key, tense_entries) in conj {
+                                        let tense = match tense_key.as_str().unwrap() {
+                                            "future" => Tense::Future,
+                                            "imperfect" => Tense::Imperfect,
+                                            "present" => Tense::Present,
+                                            "preterite" => Tense::Preterite,
+                                            _ => continue,
+                                        };
+                                        let forms: Vec<String> = tense_entries.as_vec().unwrap()
+                                            .iter()
+                                            .map(|entry| entry.as_str().unwrap().to_string())
+                                            .collect();
+                                        conjugations.insert(tense, forms.try_into().unwrap());
+                                    }
+                                }
                                 vocab.push(Vocab::Verb(Verb {
                                     word: Word::from_yaml(entry),
                                     ending,
                                     regularity,
+                                    conjugations,
                                 }));
                             }
                         }
