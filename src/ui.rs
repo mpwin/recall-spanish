@@ -46,7 +46,7 @@ fn render(frame: &mut Frame, app: &App) {
     let card_text = Paragraph::new(word_text).block(card_block);
     frame.render_widget(card_text, card_area);
 
-    if category == "Verb" && app.revealed {
+    if vocab.is_verb() && app.revealed {
         let tense = Paragraph::new(format!(" {}", app.tense.label()));
         frame.render_widget(tense, tense_area);
     }

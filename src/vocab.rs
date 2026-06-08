@@ -81,6 +81,10 @@ impl Vocab {
             Vocab::Verb(verb) => &verb.word,
         }
     }
+
+    pub fn is_verb(&self) -> bool {
+        matches!(self, Vocab::Verb(_))
+    }
 }
 
 pub struct Word {

@@ -51,7 +51,7 @@ impl App {
         self.revealed = false;
         self.count += 1;
 
-        if self.current_vocab().category() == "Verb" {
+        if self.current_vocab().is_verb() {
             self.tense = Tense::ALL[self.rng.random_range(0..Tense::ALL.len())];
         }
     }
