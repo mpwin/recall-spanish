@@ -30,15 +30,33 @@ fn render(frame: &mut Frame, app: &App) {
         word.english.clone()
     };
 
-    let [card_vert, bottom_vert] = Layout::vertical([Constraint::Length(3), Constraint::Length(1)])
-        .flex(Flex::Center)
-        .areas(frame.area());
-    let [card_area] = Layout::horizontal([Constraint::Length(50)])
-        .flex(Flex::Center)
-        .areas(card_vert);
-    let [tense_area, counter_area] = Layout::horizontal([Constraint::Length(25), Constraint::Length(25)])
-        .flex(Flex::Center)
-        .areas(bottom_vert);
+    let [_top, middle, bottom] = Layout::vertical([
+        Constraint::Fill(1),
+        Constraint::Length(4),
+        Constraint::Fill(1),
+    ])
+    .spacing(1)
+    .areas(frame.area());
+
+    let [card_vert, card_bottom_vert] = Layout::vertical([
+        Constraint::Length(3),
+        Constraint::Length(1),
+    ])
+    .flex(Flex::Center)
+    .areas(middle);
+
+    let [card_area] = Layout::horizontal([
+        Constraint::Length(50),
+    ])
+    .flex(Flex::Center)
+    .areas(card_vert);
+
+    let [tense_area, counter_area] = Layout::horizontal([
+        Constraint::Length(25),
+        Constraint::Length(25),
+    ])
+    .flex(Flex::Center)
+    .areas(card_bottom_vert);
 
     let card_block = Block::bordered()
         .title(Line::from(format!(" {} ", category)).centered())
@@ -59,4 +77,18 @@ fn render(frame: &mut Frame, app: &App) {
         .alignment(Alignment::Right)
         .block(Block::new().padding(Padding::right(1)));
     frame.render_widget(counter, counter_area);
+
+    let [conjugation_vert] = Layout::vertical([
+        Constraint::Length(5),
+    ])
+    .areas(bottom);
+    let [conjugation_area] = Layout::horizontal([
+        Constraint::Length(50),
+    ])
+    .flex(Flex::Center)
+    .areas(conjugation_vert);
+
+    let conjugation_block = Block::bordered();
+    let conjugation_text = Paragraph::new("\n Verb Conjugations").block(conjugation_block);
+    frame.render_widget(conjugation_text, conjugation_area);
 }
