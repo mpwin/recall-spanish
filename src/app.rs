@@ -8,7 +8,7 @@ pub struct App {
     vocabulary: Vec<Vocab>,
     current: usize,
     pub tense: Tense,
-    pub revealed: bool,
+    reveal: Reveal,
     pub count: usize,
     rng: ThreadRng,
 }
@@ -24,7 +24,7 @@ impl App {
             vocabulary,
             current,
             tense,
-            revealed: false,
+            reveal: Reveal::Nothing,
             count: 1,
             rng,
         }
@@ -36,7 +36,7 @@ impl App {
         match key.code {
             event::KeyCode::Char('q') => self.active = false,
             event::KeyCode::Down => self.next_vocab(),
-            event::KeyCode::Right => self.revealed = true,
+            event::KeyCode::Right => self.next_reveal(),
             _ => {}
         }
     }
@@ -45,14 +45,66 @@ impl App {
         &self.vocabulary[self.current]
     }
 
+    fn vocab_has_current_conjugation(&self) -> bool {
+        self.current_vocab()
+            .as_verb()
+            .is_some_and(|verb| verb.has_conjugation(self.tense))
+    }
+
+    fn next_reveal(&mut self) {
+        self.reveal = match self.reveal {
+            Reveal::Nothing => Reveal::Translation,
+            Reveal::Translation => {
+                if self.vocab_has_current_conjugation() {
+                    Reveal::Conjugation
+                } else {
+                    Reveal::Translation
+                }
+            },
+            Reveal::Conjugation => Reveal::Conjugation,
+        };
+    }
+
     fn next_vocab(&mut self) {
         let next = self.rng.random_range(0..self.vocabulary.len() - 1);
         self.current = if next >= self.current { next + 1 } else { next };
-        self.revealed = false;
+        self.reveal = Reveal::Nothing;
         self.count += 1;
 
         if self.current_vocab().is_verb() {
             self.tense = Tense::ALL[self.rng.random_range(0..Tense::ALL.len())];
         }
     }
+
+    pub fn revealed_translation(&self) -> bool {
+        match self.reveal {
+            Reveal::Nothing => false,
+            Reveal::Translation => true,
+            Reveal::Conjugation => true,
+        }
+    }
+
+    pub fn revealed_conjugation(&self) -> Option<&[String; 6]> {
+        if matches!(self.reveal, Reveal::Conjugation) {
+            let verb = self.current_vocab().as_verb()?;
+            verb.conjugation(self.tense)
+        } else {
+            None
+        }
+    }
+
+    pub fn tense_hint(&self) -> Option<(Tense, bool)> {
+        if matches!(self.reveal, Reveal::Translation) {
+            let verb = self.current_vocab().as_verb()?;
+            Some((self.tense, verb.has_conjugation(self.tense)))
+        } else {
+            None
+        }
+    }
+}
+
+enum Reveal {
+    Nothing,
+    Translation,
+    Conjugation,
 }

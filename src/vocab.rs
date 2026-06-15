@@ -63,6 +63,10 @@ impl Verb {
     pub fn has_conjugation(&self, tense: Tense) -> bool {
         self.conjugations.contains_key(&tense)
     }
+
+    pub fn conjugation(&self, tense: Tense) -> Option<&[String; 6]> {
+        self.conjugations.get(&tense)
+    }
 }
 
 pub enum Vocab {

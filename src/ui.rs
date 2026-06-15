@@ -1,7 +1,7 @@
 use ratatui::{
     crossterm::event,
     layout::{Alignment, Constraint, Flex, Layout},
-    text::Line,
+    text::{Line, Text},
     widgets::{Block, Padding, Paragraph},
     DefaultTerminal,
     Frame,
@@ -24,7 +24,7 @@ fn render(frame: &mut Frame, app: &App) {
     let category = vocab.category();
     let word = vocab.word();
 
-    let word_text = if app.revealed {
+    let word_text = if app.revealed_translation() {
         format!("{} | {}", word.english, word.spanish)
     } else {
         word.english.clone()
@@ -64,13 +64,13 @@ fn render(frame: &mut Frame, app: &App) {
     let card_text = Paragraph::new(word_text).block(card_block);
     frame.render_widget(card_text, card_area);
 
-    if app.revealed && let Some(verb) = vocab.as_verb() {
-        let tense = if verb.has_conjugation(app.tense) {
-            format!(" {} ->", app.tense.label())
+    if let Some((tense, has_conjugation)) = app.tense_hint() {
+        let tense_text = if has_conjugation {
+            format!(" {} ->", tense.label())
         } else {
-            format!(" {}", app.tense.label())
+            format!(" {}", tense.label())
         };
-        frame.render_widget(Line::from(tense), tense_area);
+        frame.render_widget(Line::from(tense_text), tense_area);
     }
 
     let counter = Paragraph::new(format!("{}", app.count))
@@ -78,17 +78,23 @@ fn render(frame: &mut Frame, app: &App) {
         .block(Block::new().padding(Padding::right(1)));
     frame.render_widget(counter, counter_area);
 
-    let [conjugation_vert] = Layout::vertical([
-        Constraint::Length(5),
-    ])
-    .areas(bottom);
-    let [conjugation_area] = Layout::horizontal([
-        Constraint::Length(50),
-    ])
-    .flex(Flex::Center)
-    .areas(conjugation_vert);
+    if let Some(conj) = app.revealed_conjugation() {
+        let conj_forms: Vec<Line> = conj.iter().cloned().map(Line::from).collect();
 
-    let conjugation_block = Block::bordered();
-    let conjugation_text = Paragraph::new("\n Verb Conjugations").block(conjugation_block);
-    frame.render_widget(conjugation_text, conjugation_area);
+        let [conj_vert] = Layout::vertical([
+            Constraint::Length(8),
+        ])
+        .areas(bottom);
+        let [conj_area] = Layout::horizontal([
+            Constraint::Length(50),
+        ])
+        .flex(Flex::Center)
+        .areas(conj_vert);
+
+        let conj_block = Block::bordered()
+            .title(Line::from(format!(" {} ", app.tense.label())).centered())
+            .padding(Padding::left(1));
+        let conj_text = Paragraph::new(Text::from(conj_forms)).block(conj_block);
+        frame.render_widget(conj_text, conj_area);
+    }
 }
