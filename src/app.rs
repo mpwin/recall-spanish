@@ -93,12 +93,15 @@ impl App {
         }
     }
 
-    pub fn tense_hint(&self) -> Option<(Tense, bool)> {
+    pub fn tense_hint(&self) -> TenseHint {
         if matches!(self.reveal, Reveal::Translation) {
-            let verb = self.current_vocab().as_verb()?;
-            Some((self.tense, verb.has_conjugation(self.tense)))
+            match self.current_vocab().as_verb() {
+                Some(verb) if verb.has_conjugation(self.tense) => TenseHint::Conjugable,
+                Some(_) => TenseHint::Visible,
+                None => TenseHint::Hidden,
+            }
         } else {
-            None
+            TenseHint::Hidden
         }
     }
 }
@@ -107,4 +110,10 @@ enum Reveal {
     Nothing,
     Translation,
     Conjugation,
+}
+
+pub enum TenseHint {
+    Hidden,
+    Visible,
+    Conjugable,
 }

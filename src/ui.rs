@@ -7,7 +7,7 @@ use ratatui::{
     Frame,
 };
 
-use crate::app::App;
+use crate::app::{App, TenseHint};
 
 pub fn run(terminal: &mut DefaultTerminal, app: &mut App) {
     while app.active {
@@ -64,13 +64,13 @@ fn render(frame: &mut Frame, app: &App) {
     let card_text = Paragraph::new(word_text).block(card_block);
     frame.render_widget(card_text, card_area);
 
-    if let Some((tense, has_conjugation)) = app.tense_hint() {
-        let tense_text = if has_conjugation {
-            format!(" {} ->", tense.label())
-        } else {
-            format!(" {}", tense.label())
-        };
-        frame.render_widget(Line::from(tense_text), tense_area);
+    let tense_text = match app.tense_hint() {
+        TenseHint::Hidden => None,
+        TenseHint::Visible => Some(format!(" {} ", app.tense.label())),
+        TenseHint::Conjugable => Some(format!(" {} ->", app.tense.label())),
+    };
+    if let Some(text) = tense_text {
+        frame.render_widget(Line::from(text), tense_area);
     }
 
     let counter = Paragraph::new(format!("{}", app.count))
