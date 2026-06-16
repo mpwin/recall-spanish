@@ -1052,7 +1052,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "recall-language"
+name = "recall-spanish"
 version = "0.1.0"
 dependencies = [
  "rand 0.10.1",
