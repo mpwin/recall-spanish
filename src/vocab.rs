@@ -1,7 +1,5 @@
 use std::collections::HashMap;
 
-use saphyr::Yaml;
-
 #[derive(Clone, Copy)]
 pub enum Ending {
     Ar,
@@ -110,11 +108,8 @@ pub struct Word {
 }
 
 impl Word {
-    pub fn from_yaml(entry: &Yaml) -> Word {
-        Word {
-            spanish: entry["es"].as_str().unwrap().to_string(),
-            english: entry["en"].as_str().unwrap().to_string(),
-        }
+    pub fn new(spanish: String, english: String) -> Word {
+        Word { spanish, english }
     }
 
     pub fn spanish(&self) -> &str {

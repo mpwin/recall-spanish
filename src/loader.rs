@@ -28,7 +28,7 @@ pub fn load_vocab_from_yaml(path: &Path) -> Vec<Vocab> {
             match category {
                 "Adjectives" => {
                     for entry in entries.as_vec().unwrap() {
-                        vocab.push(Vocab::Adjective(Word::from_yaml(entry)));
+                        vocab.push(Vocab::Adjective(word_from_yaml(entry)));
                     }
                 }
                 "Nouns" => {
@@ -41,7 +41,7 @@ pub fn load_vocab_from_yaml(path: &Path) -> Vec<Vocab> {
                             };
                             for entry in gender_entries.as_vec().unwrap() {
                                 vocab.push(Vocab::Noun(Noun {
-                                    word: Word::from_yaml(entry),
+                                    word: word_from_yaml(entry),
                                     gender
                                 }));
                             }
@@ -81,7 +81,7 @@ pub fn load_vocab_from_yaml(path: &Path) -> Vec<Vocab> {
                                     }
                                 }
                                 vocab.push(Vocab::Verb(Verb {
-                                    word: Word::from_yaml(entry),
+                                    word: word_from_yaml(entry),
                                     ending,
                                     regularity,
                                     conjugations,
@@ -96,4 +96,10 @@ pub fn load_vocab_from_yaml(path: &Path) -> Vec<Vocab> {
     }
 
     vocab
+}
+
+fn word_from_yaml(entry: &Yaml) -> Word {
+    let spanish = entry["es"].as_str().unwrap().to_string();
+    let english = entry["en"].as_str().unwrap().to_string();
+    Word::new(spanish, english)
 }
