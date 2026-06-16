@@ -25,9 +25,9 @@ fn render(frame: &mut Frame, app: &App) {
     let word = vocab.word();
 
     let word_text = if app.revealed_translation() {
-        format!("{} | {}", word.english, word.spanish)
+        format!("{} | {}", word.english(), word.spanish())
     } else {
-        word.english.clone()
+        format!("{}", word.english())
     };
 
     let [_top, middle, bottom] = Layout::vertical([

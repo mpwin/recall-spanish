@@ -105,8 +105,8 @@ impl Vocab {
 }
 
 pub struct Word {
-    pub spanish: String,
-    pub english: String,
+    spanish: String,
+    english: String,
 }
 
 impl Word {
@@ -115,5 +115,13 @@ impl Word {
             spanish: entry["es"].as_str().unwrap().to_string(),
             english: entry["en"].as_str().unwrap().to_string(),
         }
+    }
+
+    pub fn spanish(&self) -> &str {
+        &self.spanish
+    }
+
+    pub fn english(&self) -> &str {
+        &self.english
     }
 }
