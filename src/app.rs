@@ -1,5 +1,4 @@
 use rand::{rngs::ThreadRng, RngExt};
-use ratatui::crossterm::event;
 
 use crate::vocab::{Tense, Vocab};
 
@@ -30,14 +29,11 @@ impl App {
         }
     }
 
-    pub fn handle_event(&mut self, event: event::Event) {
-        let Some(key) = event.as_key_press_event() else { return; };
-
-        match key.code {
-            event::KeyCode::Char('q') => self.active = false,
-            event::KeyCode::Down => self.next_vocab(),
-            event::KeyCode::Right => self.next_reveal(),
-            _ => {}
+    pub fn handle_command(&mut self, command: Command) {
+        match command {
+            Command::NextVocab => self.next_vocab(),
+            Command::Reveal => self.next_reveal(),
+            Command::Quit => self.active = false,
         }
     }
 
@@ -104,6 +100,12 @@ impl App {
             TenseHint::Hidden
         }
     }
+}
+
+pub enum Command {
+    NextVocab,
+    Reveal,
+    Quit,
 }
 
 enum Reveal {

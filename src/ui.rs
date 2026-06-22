@@ -1,5 +1,5 @@
 use ratatui::{
-    crossterm::event,
+    crossterm::event::{self, KeyCode, KeyEvent},
     layout::{Alignment, Constraint, Flex, Layout},
     text::{Line, Text},
     widgets::{Block, Padding, Paragraph},
@@ -7,14 +7,16 @@ use ratatui::{
     Frame,
 };
 
-use crate::app::{App, TenseHint};
+use crate::app::{App, Command, TenseHint};
 
 pub fn run(terminal: &mut DefaultTerminal, app: &mut App) {
     while app.active {
         let _ = terminal.draw(|frame| render(frame, app));
 
         if let Ok(event) = event::read() {
-            app.handle_event(event);
+            if let Some(command) = event.as_key_press_event().and_then(command_from_key) {
+                app.handle_command(command);
+            }
         }
     }
 }
@@ -96,5 +98,14 @@ fn render(frame: &mut Frame, app: &App) {
             .padding(Padding::left(1));
         let conj_text = Paragraph::new(Text::from(conj_forms)).block(conj_block);
         frame.render_widget(conj_text, conj_area);
+    }
+}
+
+pub fn command_from_key(key: KeyEvent) -> Option<Command> {
+    match key.code {
+        KeyCode::Down => Some(Command::NextVocab),
+        KeyCode::Right => Some(Command::Reveal),
+        KeyCode::Char('q') => Some(Command::Quit),
+        _ => None,
     }
 }
