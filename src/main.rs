@@ -8,7 +8,7 @@ use std::path::Path;
 fn main() {
     let path = std::env::args().nth(1).expect("path argument is required");
     let vocabulary = loader::load_vocab_from_yaml(Path::new(&path));
-    let mut app = app::App::new(vocabulary);
+    let app = app::App::new(vocabulary);
 
-    ratatui::run(|terminal| ui::run(terminal, &mut app));
+    ratatui::run(|terminal| ui::run(terminal, app));
 }

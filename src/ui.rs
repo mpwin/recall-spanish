@@ -7,15 +7,15 @@ use ratatui::{
     Frame,
 };
 
-use crate::app::{App, Command, TenseHint};
+use crate::app::{App, Command, TenseHint, update};
 
-pub fn run(terminal: &mut DefaultTerminal, app: &mut App) {
+pub fn run(terminal: &mut DefaultTerminal, mut app: App) {
     while app.active {
-        let _ = terminal.draw(|frame| render(frame, app));
+        let _ = terminal.draw(|frame| render(frame, &app));
 
         if let Ok(event) = event::read() {
             if let Some(command) = event.as_key_press_event().and_then(command_from_key) {
-                app.handle_command(command);
+                app = update(app, command);
             }
         }
     }
