@@ -31,24 +31,24 @@ impl App {
         &self.vocabulary[self.current]
     }
 
-    fn vocab_has_current_conjugation(&self) -> bool {
+    fn has_current_conjugation(&self) -> bool {
         self.current_vocab()
             .as_verb()
             .is_some_and(|verb| verb.has_conjugation(self.tense))
     }
 
-    fn next_reveal(&mut self) {
-        self.reveal = match self.reveal {
+    fn next_reveal(reveal: Reveal, has_conjugation: bool) -> Reveal {
+        match reveal {
             Reveal::Nothing => Reveal::Translation,
             Reveal::Translation => {
-                if self.vocab_has_current_conjugation() {
+                if has_conjugation {
                     Reveal::Conjugation
                 } else {
                     Reveal::Translation
                 }
-            },
+            }
             Reveal::Conjugation => Reveal::Conjugation,
-        };
+        }
     }
 
     fn next_vocab(&mut self) {
@@ -98,6 +98,7 @@ pub enum Command {
     Quit,
 }
 
+#[derive(Clone, Copy)]
 enum Reveal {
     Nothing,
     Translation,
@@ -118,7 +119,9 @@ pub enum TenseHint {
 pub fn update(mut app: App, command: Command) -> Step {
     match command {
         Command::NextVocab => app.next_vocab(),
-        Command::Reveal => app.next_reveal(),
+        Command::Reveal => {
+            app.reveal = App::next_reveal(app.reveal, app.has_current_conjugation());
+        }
         Command::Quit => return Step::Quit,
     }
     Step::Continue(app)
