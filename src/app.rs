@@ -3,7 +3,6 @@ use rand::{rngs::ThreadRng, RngExt};
 use crate::vocab::{Tense, Vocab};
 
 pub struct App {
-    pub active: bool,
     vocabulary: Vec<Vocab>,
     current: usize,
     pub tense: Tense,
@@ -19,7 +18,6 @@ impl App {
         let tense = Tense::ALL[rng.random_range(0..Tense::ALL.len())];
 
         App {
-            active: true,
             vocabulary,
             current,
             tense,
@@ -106,17 +104,22 @@ enum Reveal {
     Conjugation,
 }
 
+pub enum Step {
+    Continue(App),
+    Quit,
+}
+
 pub enum TenseHint {
     Hidden,
     Visible,
     Conjugable,
 }
 
-pub fn update(mut app: App, command: Command) -> App {
+pub fn update(mut app: App, command: Command) -> Step {
     match command {
         Command::NextVocab => app.next_vocab(),
         Command::Reveal => app.next_reveal(),
-        Command::Quit => app.active = false,
+        Command::Quit => return Step::Quit,
     }
-    app
+    Step::Continue(app)
 }
