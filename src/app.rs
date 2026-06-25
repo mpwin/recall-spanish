@@ -27,6 +27,20 @@ impl App {
         }
     }
 
+    pub fn update(mut app: App, command: Command) -> Step {
+        match command {
+            Command::NextVocab => {
+                app.next_vocab();
+                Step::Continue(app)
+            }
+            Command::Reveal => {
+                app.reveal = App::next_reveal(app.reveal, app.has_current_conjugation());
+                Step::Continue(app)
+            }
+            Command::Quit => Step::Quit,
+        }
+    }
+
     pub fn current_vocab(&self) -> &Vocab {
         &self.vocabulary[self.current]
     }
@@ -114,15 +128,4 @@ pub enum TenseHint {
     Hidden,
     Visible,
     Conjugable,
-}
-
-pub fn update(mut app: App, command: Command) -> Step {
-    match command {
-        Command::NextVocab => app.next_vocab(),
-        Command::Reveal => {
-            app.reveal = App::next_reveal(app.reveal, app.has_current_conjugation());
-        }
-        Command::Quit => return Step::Quit,
-    }
-    Step::Continue(app)
 }

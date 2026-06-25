@@ -7,7 +7,7 @@ use ratatui::{
     Frame,
 };
 
-use crate::app::{App, Command, Step, TenseHint, update};
+use crate::app::{App, Command, Step, TenseHint};
 
 pub fn run(terminal: &mut DefaultTerminal, mut app: App) {
     loop {
@@ -15,7 +15,7 @@ pub fn run(terminal: &mut DefaultTerminal, mut app: App) {
 
         if let Ok(event) = event::read() {
             if let Some(command) = event.as_key_press_event().and_then(command_from_key) {
-                match update(app, command) {
+                match App::update(app, command) {
                     Step::Continue(next) => app = next,
                     Step::Quit => break,
                 }
