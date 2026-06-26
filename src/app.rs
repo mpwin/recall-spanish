@@ -30,7 +30,9 @@ impl App {
     pub fn update(mut app: App, command: Command) -> Step {
         match command {
             Command::NextVocab => {
-                app.next_vocab();
+                let next = app.rng.random_range(0..app.vocabulary.len() - 1);
+                let tense = Tense::ALL[app.rng.random_range(0..Tense::ALL.len())];
+                app = App::next_vocab(app, next, tense);
                 Step::Continue(app)
             }
             Command::Reveal => {
@@ -51,6 +53,16 @@ impl App {
             .is_some_and(|verb| verb.has_conjugation(self.tense))
     }
 
+    fn next_vocab(mut app: App, next: usize, tense: Tense) -> App {
+        app.current = if next >= app.current { next + 1 } else { next };
+        app.reveal = Reveal::Nothing;
+        app.count += 1;
+        if app.current_vocab().is_verb() {
+            app.tense = tense;
+        }
+        app
+    }
+
     fn next_reveal(reveal: Reveal, has_conjugation: bool) -> Reveal {
         match reveal {
             Reveal::Nothing => Reveal::Translation,
@@ -62,17 +74,6 @@ impl App {
                 }
             }
             Reveal::Conjugation => Reveal::Conjugation,
-        }
-    }
-
-    fn next_vocab(&mut self) {
-        let next = self.rng.random_range(0..self.vocabulary.len() - 1);
-        self.current = if next >= self.current { next + 1 } else { next };
-        self.reveal = Reveal::Nothing;
-        self.count += 1;
-
-        if self.current_vocab().is_verb() {
-            self.tense = Tense::ALL[self.rng.random_range(0..Tense::ALL.len())];
         }
     }
 
