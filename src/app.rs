@@ -1,4 +1,4 @@
-use rand::{rngs::ThreadRng, RngExt};
+use rand::{Rng, RngExt};
 
 use crate::vocab::{Tense, Vocab};
 
@@ -8,12 +8,10 @@ pub struct App {
     pub tense: Tense,
     reveal: Reveal,
     pub count: usize,
-    rng: ThreadRng,
 }
 
 impl App {
-    pub fn new(vocabulary: Vec<Vocab>) -> App {
-        let mut rng = rand::rng();
+    pub fn new(vocabulary: Vec<Vocab>, rng: &mut impl Rng) -> App {
         let current = rng.random_range(0..vocabulary.len());
         let tense = Tense::ALL[rng.random_range(0..Tense::ALL.len())];
 
@@ -23,15 +21,14 @@ impl App {
             tense,
             reveal: Reveal::Nothing,
             count: 1,
-            rng,
         }
     }
 
-    pub fn update(mut app: App, command: Command) -> Step {
+    pub fn update(mut app: App, command: Command, rng: &mut impl Rng) -> Step {
         match command {
             Command::NextVocab => {
-                let next = app.rng.random_range(0..app.vocabulary.len() - 1);
-                let tense = Tense::ALL[app.rng.random_range(0..Tense::ALL.len())];
+                let next = rng.random_range(0..app.vocabulary.len() - 1);
+                let tense = Tense::ALL[rng.random_range(0..Tense::ALL.len())];
                 app = App::next_vocab(app, next, tense);
                 Step::Continue(app)
             }

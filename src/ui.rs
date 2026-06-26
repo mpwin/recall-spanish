@@ -6,16 +6,17 @@ use ratatui::{
     DefaultTerminal,
     Frame,
 };
+use rand::Rng;
 
 use crate::app::{App, Command, Step, TenseHint};
 
-pub fn run(terminal: &mut DefaultTerminal, mut app: App) {
+pub fn run(terminal: &mut DefaultTerminal, mut app: App, mut rng: impl Rng) {
     loop {
         let _ = terminal.draw(|frame| render(frame, &app));
 
         if let Ok(event) = event::read() {
             if let Some(command) = event.as_key_press_event().and_then(command_from_key) {
-                match App::update(app, command) {
+                match App::update(app, command, &mut rng) {
                     Step::Continue(next) => app = next,
                     Step::Quit => break,
                 }
