@@ -11,8 +11,8 @@ pub struct App {
 
 impl App {
     pub fn new(vocabulary: Vec<Vocab>, rng: &mut impl Rng) -> App {
-        let index = rng.random_range(0..vocabulary.len());
-        let tense = Tense::ALL[rng.random_range(0..Tense::ALL.len())];
+        let index = App::random_index(vocabulary.len(), None, rng);
+        let tense = App::random_tense(rng);
         let current = Card::select(&vocabulary, index, tense);
 
         App {
@@ -26,9 +26,9 @@ impl App {
     pub fn update(mut app: App, command: Command, rng: &mut impl Rng) -> Step {
         match command {
             Command::NextVocab => {
-                let next = rng.random_range(0..app.vocabulary.len() - 1);
-                let tense = Tense::ALL[rng.random_range(0..Tense::ALL.len())];
-                app = App::next_vocab(app, next, tense);
+                let index = App::random_index(app.vocabulary.len(), Some(app.current.index()), rng);
+                let tense = App::random_tense(rng);
+                app = App::next_vocab(app, index, tense);
                 Step::Continue(app)
             }
             Command::Reveal => {
@@ -54,8 +54,7 @@ impl App {
         }
     }
 
-    fn next_vocab(mut app: App, next: usize, tense: Tense) -> App {
-        let index = if next >= app.current.index() { next + 1 } else { next };
+    fn next_vocab(mut app: App, index: usize, tense: Tense) -> App {
         app.current = Card::select(&app.vocabulary, index, tense);
         app.reveal = Reveal::Nothing;
         app.count += 1;
@@ -116,6 +115,22 @@ impl App {
         } else {
             TenseHint::Hidden
         }
+    }
+
+    fn random_index(len: usize, exclude: Option<usize>, rng: &mut impl Rng) -> usize {
+        match exclude {
+            Some(exclude) => {
+                let index = rng.random_range(..len - 1);
+                if index >= exclude { index + 1 } else { index }
+            }
+            None => {
+                rng.random_range(..len)
+            }
+        }
+    }
+
+    fn random_tense(rng: &mut impl Rng) -> Tense {
+        Tense::ALL[rng.random_range(..Tense::ALL.len())]
     }
 }
 
