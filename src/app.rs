@@ -146,7 +146,7 @@ pub enum Command {
     Quit,
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 enum Reveal {
     Nothing,
     Translation,
@@ -162,4 +162,21 @@ pub enum TenseHint {
     Hidden,
     Visible(Tense),
     Conjugable(Tense),
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn first_reveal_shows_the_translation() {
+        assert_eq!(App::next_reveal(Reveal::Nothing, true), Reveal::Translation);
+        assert_eq!(App::next_reveal(Reveal::Nothing, false), Reveal::Translation);
+    }
+
+    #[test]
+    fn second_reveal_shows_the_conjugation_if_present() {
+        assert_eq!(App::next_reveal(Reveal::Translation, true), Reveal::Conjugation);
+        assert_eq!(App::next_reveal(Reveal::Translation, false), Reveal::Translation);
+    }
 }
