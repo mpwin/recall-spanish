@@ -72,8 +72,8 @@ fn render(frame: &mut Frame, app: &App) {
 
     let tense_text = match app.tense_hint() {
         TenseHint::Hidden => None,
-        TenseHint::Visible => Some(format!(" {} ", app.tense.label())),
-        TenseHint::Conjugable => Some(format!(" {} ->", app.tense.label())),
+        TenseHint::Visible(tense) => Some(format!(" {} ", tense.label())),
+        TenseHint::Conjugable(tense) => Some(format!(" {} ->", tense.label())),
     };
     if let Some(text) = tense_text {
         frame.render_widget(Line::from(text), tense_area);
@@ -84,7 +84,7 @@ fn render(frame: &mut Frame, app: &App) {
         .block(Block::new().padding(Padding::right(1)));
     frame.render_widget(counter, counter_area);
 
-    if let Some(conj) = app.revealed_conjugation() {
+    if let Some((tense, conj)) = app.revealed_conjugation() {
         let conj_forms: Vec<Line> = conj.iter().cloned().map(Line::from).collect();
 
         let [conj_vert] = Layout::vertical([
@@ -98,7 +98,7 @@ fn render(frame: &mut Frame, app: &App) {
         .areas(conj_vert);
 
         let conj_block = Block::bordered()
-            .title(Line::from(format!(" {} ", app.tense.label())).centered())
+            .title(Line::from(format!(" {} ", tense.label())).centered())
             .padding(Padding::left(1));
         let conj_text = Paragraph::new(Text::from(conj_forms)).block(conj_block);
         frame.render_widget(conj_text, conj_area);

@@ -4,21 +4,20 @@ use crate::vocab::{Tense, Vocab};
 
 pub struct App {
     vocabulary: Vec<Vocab>,
-    current: usize,
-    pub tense: Tense,
+    current: Card,
     reveal: Reveal,
     pub count: usize,
 }
 
 impl App {
     pub fn new(vocabulary: Vec<Vocab>, rng: &mut impl Rng) -> App {
-        let current = rng.random_range(0..vocabulary.len());
+        let index = rng.random_range(0..vocabulary.len());
         let tense = Tense::ALL[rng.random_range(0..Tense::ALL.len())];
+        let current = Card::select(&vocabulary, index, tense);
 
         App {
             vocabulary,
             current,
-            tense,
             reveal: Reveal::Nothing,
             count: 1,
         }
@@ -41,22 +40,25 @@ impl App {
     }
 
     pub fn current_vocab(&self) -> &Vocab {
-        &self.vocabulary[self.current]
+        &self.vocabulary[self.current.index()]
     }
 
     fn has_current_conjugation(&self) -> bool {
-        self.current_vocab()
-            .as_verb()
-            .is_some_and(|verb| verb.has_conjugation(self.tense))
+        match self.current {
+            Card::Tensed { index, tense } => {
+                self.vocabulary[index]
+                    .as_verb()
+                    .is_some_and(|verb| verb.has_conjugation(tense))
+            }
+            Card::Untensed { .. } => false,
+        }
     }
 
     fn next_vocab(mut app: App, next: usize, tense: Tense) -> App {
-        app.current = if next >= app.current { next + 1 } else { next };
+        let index = if next >= app.current.index() { next + 1 } else { next };
+        app.current = Card::select(&app.vocabulary, index, tense);
         app.reveal = Reveal::Nothing;
         app.count += 1;
-        if app.current_vocab().is_verb() {
-            app.tense = tense;
-        }
         app
     }
 
@@ -82,10 +84,15 @@ impl App {
         }
     }
 
-    pub fn revealed_conjugation(&self) -> Option<&[String; 6]> {
+    pub fn revealed_conjugation(&self) -> Option<(Tense, &[String; 6])> {
         if matches!(self.reveal, Reveal::Conjugation) {
-            let verb = self.current_vocab().as_verb()?;
-            verb.conjugation(self.tense)
+            match self.current {
+                Card::Tensed { index, tense } => {
+                    let forms = self.vocabulary[index].as_verb()?.conjugation(tense)?;
+                    Some((tense, forms))
+                }
+                Card::Untensed { .. } => None,
+            }
         } else {
             None
         }
@@ -93,13 +100,42 @@ impl App {
 
     pub fn tense_hint(&self) -> TenseHint {
         if matches!(self.reveal, Reveal::Translation) {
-            match self.current_vocab().as_verb() {
-                Some(verb) if verb.has_conjugation(self.tense) => TenseHint::Conjugable,
-                Some(_) => TenseHint::Visible,
-                None => TenseHint::Hidden,
+            match self.current {
+                Card::Tensed { index, tense } => {
+                    if self.vocabulary[index]
+                        .as_verb()
+                        .is_some_and(|verb| verb.has_conjugation(tense))
+                    {
+                        TenseHint::Conjugable(tense)
+                    } else {
+                        TenseHint::Visible(tense)
+                    }
+                }
+                Card::Untensed { .. } => TenseHint::Hidden,
             }
         } else {
             TenseHint::Hidden
+        }
+    }
+}
+
+enum Card {
+    Tensed { index: usize, tense: Tense },
+    Untensed { index: usize },
+}
+
+impl Card {
+    fn index(&self) -> usize {
+        match *self {
+            Card::Tensed { index, .. } | Card::Untensed { index } => index,
+        }
+    }
+
+    fn select(vocabulary: &[Vocab], index: usize, tense: Tense) -> Card {
+        if vocabulary[index].is_verb() {
+            Card::Tensed { index, tense }
+        } else {
+            Card::Untensed { index }
         }
     }
 }
@@ -124,6 +160,6 @@ pub enum Step {
 
 pub enum TenseHint {
     Hidden,
-    Visible,
-    Conjugable,
+    Visible(Tense),
+    Conjugable(Tense),
 }
