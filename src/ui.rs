@@ -107,7 +107,7 @@ fn render(frame: &mut Frame, app: &App) {
 
 pub fn command_from_key(key: KeyEvent) -> Option<Command> {
     match key.code {
-        KeyCode::Down => Some(Command::NextVocab),
+        KeyCode::Down => Some(Command::NextCard),
         KeyCode::Right => Some(Command::Reveal),
         KeyCode::Char('q') => Some(Command::Quit),
         _ => None,

@@ -25,10 +25,10 @@ impl App {
 
     pub fn update(mut app: App, command: Command, rng: &mut impl Rng) -> Step {
         match command {
-            Command::NextVocab => {
+            Command::NextCard => {
                 let index = App::random_index(app.vocabulary.len(), Some(app.current.index()), rng);
                 let tense = App::random_tense(rng);
-                app = App::next_vocab(app, index, tense);
+                app = App::next_card(app, index, tense);
                 Step::Continue(app)
             }
             Command::Reveal => {
@@ -54,7 +54,7 @@ impl App {
         }
     }
 
-    fn next_vocab(mut app: App, index: usize, tense: Tense) -> App {
+    fn next_card(mut app: App, index: usize, tense: Tense) -> App {
         app.current = Card::select(&app.vocabulary, index, tense);
         app.reveal = Reveal::Nothing;
         app.count += 1;
@@ -156,7 +156,7 @@ impl Card {
 }
 
 pub enum Command {
-    NextVocab,
+    NextCard,
     Reveal,
     Quit,
 }
