@@ -7,6 +7,7 @@ pub struct App {
     current: Card,
     reveal: Reveal,
     pub count: usize,
+    help: Help,
 }
 
 impl App {
@@ -20,6 +21,7 @@ impl App {
             current,
             reveal: Reveal::Nothing,
             count: 1,
+            help: Help::Hidden,
         }
     }
 
@@ -33,6 +35,10 @@ impl App {
             }
             Command::Reveal => {
                 app.reveal = App::next_reveal(app.reveal, app.has_current_conjugation());
+                Step::Continue(app)
+            }
+            Command::ToggleHelp => {
+                app.help = App::toggle_help(app.help);
                 Step::Continue(app)
             }
             Command::Quit => Step::Quit,
@@ -72,6 +78,13 @@ impl App {
                 }
             }
             Reveal::Conjugation => Reveal::Conjugation,
+        }
+    }
+
+    fn toggle_help(help: Help) -> Help {
+        match help {
+            Help::Hidden => Help::Visible,
+            Help::Visible => Help::Hidden,
         }
     }
 
@@ -117,6 +130,10 @@ impl App {
         }
     }
 
+    pub fn help_visible(&self) -> bool {
+        matches!(self.help, Help::Visible)
+    }
+
     fn random_index(len: usize, exclude: Option<usize>, rng: &mut impl Rng) -> usize {
         match exclude {
             Some(exclude) => {
@@ -158,7 +175,14 @@ impl Card {
 pub enum Command {
     NextCard,
     Reveal,
+    ToggleHelp,
     Quit,
+}
+
+#[derive(Debug, PartialEq)]
+enum Help {
+    Hidden,
+    Visible,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -193,5 +217,11 @@ mod tests {
     fn second_reveal_shows_the_conjugation_if_present() {
         assert_eq!(App::next_reveal(Reveal::Translation, true), Reveal::Conjugation);
         assert_eq!(App::next_reveal(Reveal::Translation, false), Reveal::Translation);
+    }
+
+    #[test]
+    fn toggle_help_flips_between_hidden_and_visible() {
+        assert_eq!(App::toggle_help(Help::Hidden), Help::Visible);
+        assert_eq!(App::toggle_help(Help::Visible), Help::Hidden);
     }
 }
