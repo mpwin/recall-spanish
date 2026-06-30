@@ -1,6 +1,6 @@
 use ratatui::{
     crossterm::event::{self, KeyCode, KeyEvent},
-    layout::{Alignment, Constraint, Flex, Layout},
+    layout::{Alignment, Constraint, Flex, Layout, Rect},
     text::{Line, Text},
     widgets::{Block, Padding, Paragraph},
     DefaultTerminal,
@@ -26,83 +26,83 @@ pub fn run(terminal: &mut DefaultTerminal, mut app: App, mut rng: impl Rng) {
 }
 
 fn render(frame: &mut Frame, app: &App) {
+    let [_, main, bottom] = Layout::vertical([
+        Constraint::Length(4),
+        Constraint::Fill(1),
+        Constraint::Length(4),
+    ])
+    .areas(frame.area());
+
+    let [_, card, card_footer, conjugation] = Layout::vertical([
+        Constraint::Length(8),
+        Constraint::Length(3),
+        Constraint::Length(1),
+        Constraint::Length(8),
+    ])
+    .flex(Flex::Center)
+    .areas(main);
+
+    render_card(frame, app, card);
+    render_card_footer(frame, app, card_footer);
+    render_conjugation(frame, app, conjugation);
+    render_help(frame, app, bottom);
+}
+
+fn render_card(frame: &mut Frame, app: &App, area: Rect) {
     let vocab = app.current_vocab();
     let category = vocab.category();
     let word = vocab.word();
 
-    let word_text = if app.revealed_translation() {
+    let card_text = if app.revealed_translation() {
         format!("{} | {}", word.english(), word.spanish())
     } else {
-        format!("{}", word.english())
+        word.english().to_string()
     };
-
-    let [left_column, main_column, _right_column] = Layout::horizontal([
-        Constraint::Fill(1),
-        Constraint::Length(50),
-        Constraint::Fill(1),
-    ])
-    .areas(frame.area());
-
-    let [_top, middle, bottom] = Layout::vertical([
-        Constraint::Fill(1),
-        Constraint::Length(4),
-        Constraint::Fill(1),
-    ])
-    .spacing(1)
-    .areas(main_column);
-
-    let [card_vert, card_bottom_vert] = Layout::vertical([
-        Constraint::Length(3),
-        Constraint::Length(1),
-    ])
-    .flex(Flex::Center)
-    .areas(middle);
 
     let [card_area] = Layout::horizontal([
         Constraint::Length(50),
     ])
     .flex(Flex::Center)
-    .areas(card_vert);
+    .areas(area);
 
-    let [tense_area, counter_area] = Layout::horizontal([
+    let block = Block::bordered()
+        .title(Line::from(format!(" {} ", category)).centered())
+        .padding(Padding::left(1));
+    let paragraph = Paragraph::new(card_text).block(block);
+    frame.render_widget(paragraph, card_area);
+}
+
+fn render_card_footer(frame: &mut Frame, app: &App, area: Rect) {
+    let [tense_area, count_area] = Layout::horizontal([
         Constraint::Length(25),
         Constraint::Length(25),
     ])
     .flex(Flex::Center)
-    .areas(card_bottom_vert);
-
-    let card_block = Block::bordered()
-        .title(Line::from(format!(" {} ", category)).centered())
-        .padding(Padding::left(1));
-    let card_text = Paragraph::new(word_text).block(card_block);
-    frame.render_widget(card_text, card_area);
+    .areas(area);
 
     let tense_text = match app.tense_hint() {
         TenseHint::Hidden => None,
         TenseHint::Visible(tense) => Some(format!(" {} ", tense.label())),
-        TenseHint::Conjugable(tense) => Some(format!(" {} ->", tense.label())),
+        TenseHint::Conjugable(tense) => Some(format!(" {} →", tense.label())),
     };
     if let Some(text) = tense_text {
         frame.render_widget(Line::from(text), tense_area);
     }
 
-    let counter = Paragraph::new(format!("{}", app.count))
-        .alignment(Alignment::Right)
-        .block(Block::new().padding(Padding::right(1)));
-    frame.render_widget(counter, counter_area);
+    let count = Paragraph::new(format!("{} ", app.count))
+        .alignment(Alignment::Right);
+    frame.render_widget(count, count_area);
+}
 
+fn render_conjugation(frame: &mut Frame, app: &App, area: Rect) {
     if let Some((tense, conj)) = app.revealed_conjugation() {
         let conj_forms: Vec<Line> = conj.iter().cloned().map(Line::from).collect();
 
-        let [conj_vert] = Layout::vertical([
-            Constraint::Length(8),
-        ])
-        .areas(bottom);
         let [conj_area] = Layout::horizontal([
             Constraint::Length(50),
         ])
         .flex(Flex::Center)
-        .areas(conj_vert);
+        .areas(area);
 
         let conj_block = Block::bordered()
             .title(Line::from(format!(" {} ", tense.label())).centered())
@@ -110,7 +110,9 @@ fn render(frame: &mut Frame, app: &App) {
         let conj_text = Paragraph::new(Text::from(conj_forms)).block(conj_block);
         frame.render_widget(conj_text, conj_area);
     }
+}
 
+fn render_help(frame: &mut Frame, app: &App, area: Rect) {
     let help_lines = if app.help_visible() {
         vec![
             Line::from("↓ : next word"),
@@ -128,8 +130,7 @@ fn render(frame: &mut Frame, app: &App) {
         Constraint::Fill(1),
         Constraint::Length(help_lines.len() as u16),
     ])
-    .areas(left_column);
-
+    .areas(area);
     frame.render_widget(Text::from(help_lines), help_area);
 }
 
