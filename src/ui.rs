@@ -143,3 +143,21 @@ fn render_help(frame: &mut Frame, app: &App, area: Rect) {
     .areas(area);
     frame.render_widget(Text::from(help_lines), help_area);
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ratatui::crossterm::event::KeyModifiers;
+
+    fn key(code: KeyCode) -> KeyEvent {
+        KeyEvent::new(code, KeyModifiers::NONE)
+    }
+
+    #[test]
+    fn keys_are_mapped_to_commands() {
+        assert_eq!(command_from_key(key(KeyCode::Down)), Some(Command::NextCard));
+        assert_eq!(command_from_key(key(KeyCode::Right)), Some(Command::Reveal));
+        assert_eq!(command_from_key(key(KeyCode::Char('h'))), Some(Command::ToggleHelp));
+        assert_eq!(command_from_key(key(KeyCode::Char('q'))), Some(Command::Quit));
+    }
+}

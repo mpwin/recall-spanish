@@ -172,6 +172,7 @@ impl Card {
     }
 }
 
+#[derive(Debug, PartialEq)]
 pub enum Command {
     NextCard,
     Reveal,
