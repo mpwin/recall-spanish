@@ -25,6 +25,16 @@ pub fn run(terminal: &mut DefaultTerminal, mut app: App, mut rng: impl Rng) {
     }
 }
 
+fn command_from_key(key: KeyEvent) -> Option<Command> {
+    match key.code {
+        KeyCode::Down => Some(Command::NextCard),
+        KeyCode::Right => Some(Command::Reveal),
+        KeyCode::Char('h') => Some(Command::ToggleHelp),
+        KeyCode::Char('q') => Some(Command::Quit),
+        _ => None,
+    }
+}
+
 fn render(frame: &mut Frame, app: &App) {
     let [_, main, bottom] = Layout::vertical([
         Constraint::Length(4),
@@ -132,14 +142,4 @@ fn render_help(frame: &mut Frame, app: &App, area: Rect) {
     ])
     .areas(area);
     frame.render_widget(Text::from(help_lines), help_area);
-}
-
-pub fn command_from_key(key: KeyEvent) -> Option<Command> {
-    match key.code {
-        KeyCode::Down => Some(Command::NextCard),
-        KeyCode::Right => Some(Command::Reveal),
-        KeyCode::Char('h') => Some(Command::ToggleHelp),
-        KeyCode::Char('q') => Some(Command::Quit),
-        _ => None,
-    }
 }
