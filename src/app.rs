@@ -1,5 +1,6 @@
 use rand::{Rng, RngExt};
 
+use crate::stats::Stats;
 use crate::vocab::{Tense, Vocab};
 
 pub struct App {
@@ -8,6 +9,7 @@ pub struct App {
     reveal: Reveal,
     pub count: usize,
     help: Help,
+    stats: Stats,
 }
 
 impl App {
@@ -15,6 +17,7 @@ impl App {
         let index = App::random_index(vocabulary.len(), None, rng);
         let tense = App::random_tense(rng);
         let current = Card::select(&vocabulary, index, tense);
+        let stats = Stats::from_vocabulary(&vocabulary);
 
         App {
             vocabulary,
@@ -22,6 +25,7 @@ impl App {
             reveal: Reveal::Nothing,
             count: 1,
             help: Help::Hidden,
+            stats,
         }
     }
 

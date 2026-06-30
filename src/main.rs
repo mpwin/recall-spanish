@@ -1,5 +1,6 @@
 mod app;
 mod loader;
+mod stats;
 mod ui;
 mod vocab;
 
