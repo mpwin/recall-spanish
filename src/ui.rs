@@ -8,7 +8,7 @@ use ratatui::{
 };
 use rand::Rng;
 
-use crate::app::{App, Command, Step, TenseHint};
+use crate::app::{App, Command, Mode, Step, TenseHint};
 
 pub fn run(terminal: &mut DefaultTerminal, mut app: App, mut rng: impl Rng) {
     loop {
@@ -30,6 +30,7 @@ fn command_from_key(key: KeyEvent) -> Option<Command> {
         KeyCode::Down => Some(Command::NextCard),
         KeyCode::Right => Some(Command::Reveal),
         KeyCode::Char('h') => Some(Command::ToggleHelp),
+        KeyCode::Char('s') => Some(Command::ToggleMode),
         KeyCode::Char('q') => Some(Command::Quit),
         _ => None,
     }
@@ -38,6 +39,23 @@ fn command_from_key(key: KeyEvent) -> Option<Command> {
 fn render(frame: &mut Frame, app: &App) {
     let root = canvas(frame.area());
 
+    match app.mode {
+        Mode::Recall => render_recall_mode(frame, app, root),
+        Mode::Stats => render_stats_mode(frame, app, root),
+    }
+}
+
+fn canvas(area: Rect) -> Rect {
+    let [area] = Layout::horizontal([Constraint::Length(80)])
+        .flex(Flex::Center)
+        .areas(area);
+    let [area] = Layout::vertical([Constraint::Length(24)])
+        .flex(Flex::Center)
+        .areas(area);
+    area
+}
+
+fn render_recall_mode(frame: &mut Frame, app: &App, root: Rect) {
     let [_, card, card_footer, conjugation, help] = Layout::vertical([
         Constraint::Fill(1),
         Constraint::Length(3),
@@ -53,14 +71,8 @@ fn render(frame: &mut Frame, app: &App) {
     render_help(frame, app, help);
 }
 
-fn canvas(area: Rect) -> Rect {
-    let [area] = Layout::horizontal([Constraint::Length(80)])
-        .flex(Flex::Center)
-        .areas(area);
-    let [area] = Layout::vertical([Constraint::Length(24)])
-        .flex(Flex::Center)
-        .areas(area);
-    area
+fn render_stats_mode(frame: &mut Frame, app: &App, root: Rect) {
+    frame.render_widget(Line::from("Stats"), root);
 }
 
 fn render_card(frame: &mut Frame, app: &App, area: Rect) {

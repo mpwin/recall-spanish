@@ -10,6 +10,7 @@ pub struct App {
     pub count: usize,
     help: Help,
     stats: Stats,
+    pub mode: Mode,
 }
 
 impl App {
@@ -26,6 +27,7 @@ impl App {
             count: 1,
             help: Help::Hidden,
             stats,
+            mode: Mode::Recall,
         }
     }
 
@@ -43,6 +45,10 @@ impl App {
             }
             Command::ToggleHelp => {
                 app.help = App::toggle_help(app.help);
+                Step::Continue(app)
+            }
+            Command::ToggleMode => {
+                app.mode = App::toggle_mode(app.mode);
                 Step::Continue(app)
             }
             Command::Quit => Step::Quit,
@@ -89,6 +95,13 @@ impl App {
         match help {
             Help::Hidden => Help::Visible,
             Help::Visible => Help::Hidden,
+        }
+    }
+
+    fn toggle_mode(mode: Mode) -> Mode {
+        match mode {
+            Mode::Recall => Mode::Stats,
+            Mode::Stats => Mode::Recall,
         }
     }
 
@@ -181,6 +194,7 @@ pub enum Command {
     NextCard,
     Reveal,
     ToggleHelp,
+    ToggleMode,
     Quit,
 }
 
@@ -188,6 +202,12 @@ pub enum Command {
 enum Help {
     Hidden,
     Visible,
+}
+
+#[derive(Debug, PartialEq)]
+pub enum Mode {
+    Recall,
+    Stats,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -228,5 +248,11 @@ mod tests {
     fn toggle_help_flips_between_hidden_and_visible() {
         assert_eq!(App::toggle_help(Help::Hidden), Help::Visible);
         assert_eq!(App::toggle_help(Help::Visible), Help::Hidden);
+    }
+
+    #[test]
+    fn toggle_mode_flips_between_recall_and_stats() {
+        assert_eq!(App::toggle_mode(Mode::Recall), Mode::Stats);
+        assert_eq!(App::toggle_mode(Mode::Stats), Mode::Recall);
     }
 }
