@@ -36,26 +36,31 @@ fn command_from_key(key: KeyEvent) -> Option<Command> {
 }
 
 fn render(frame: &mut Frame, app: &App) {
-    let [_, main, bottom] = Layout::vertical([
-        Constraint::Length(4),
-        Constraint::Fill(1),
-        Constraint::Length(4),
-    ])
-    .areas(frame.area());
+    let root = canvas(frame.area());
 
-    let [_, card, card_footer, conjugation] = Layout::vertical([
-        Constraint::Length(8),
+    let [_, card, card_footer, conjugation, help] = Layout::vertical([
+        Constraint::Fill(1),
         Constraint::Length(3),
         Constraint::Length(1),
         Constraint::Length(8),
+        Constraint::Length(5),
     ])
-    .flex(Flex::Center)
-    .areas(main);
+    .areas(root);
 
     render_card(frame, app, card);
     render_card_footer(frame, app, card_footer);
     render_conjugation(frame, app, conjugation);
-    render_help(frame, app, bottom);
+    render_help(frame, app, help);
+}
+
+fn canvas(area: Rect) -> Rect {
+    let [area] = Layout::horizontal([Constraint::Length(80)])
+        .flex(Flex::Center)
+        .areas(area);
+    let [area] = Layout::vertical([Constraint::Length(24)])
+        .flex(Flex::Center)
+        .areas(area);
+    area
 }
 
 fn render_card(frame: &mut Frame, app: &App, area: Rect) {
