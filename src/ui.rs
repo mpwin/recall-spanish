@@ -42,7 +42,7 @@ fn render(frame: &mut Frame, app: &App) {
         Constraint::Fill(1),
         Constraint::Length(3),
         Constraint::Length(1),
-        Constraint::Length(8),
+        Constraint::Length(5),
         Constraint::Length(5),
     ])
     .areas(root);
@@ -111,19 +111,27 @@ fn render_card_footer(frame: &mut Frame, app: &App, area: Rect) {
 
 fn render_conjugation(frame: &mut Frame, app: &App, area: Rect) {
     if let Some((tense, conj)) = app.revealed_conjugation() {
-        let conj_forms: Vec<Line> = conj.iter().cloned().map(Line::from).collect();
+        let [conj_area] = Layout::horizontal([Constraint::Length(50)])
+            .flex(Flex::Center)
+            .areas(area);
 
-        let [conj_area] = Layout::horizontal([
-            Constraint::Length(50),
-        ])
-        .flex(Flex::Center)
-        .areas(area);
-
-        let conj_block = Block::bordered()
+        let block = Block::bordered()
             .title(Line::from(format!(" {} ", tense.label())).centered())
             .padding(Padding::left(1));
-        let conj_text = Paragraph::new(Text::from(conj_forms)).block(conj_block);
-        frame.render_widget(conj_text, conj_area);
+        let inner = block.inner(conj_area);
+        frame.render_widget(block, conj_area);
+
+        let [left, right] = Layout::horizontal([
+            Constraint::Fill(1),
+            Constraint::Fill(1),
+        ])
+        .areas(inner);
+
+        let left_forms: Vec<Line> = conj[..3].iter().cloned().map(Line::from).collect();
+        let right_forms: Vec<Line> = conj[3..].iter().cloned().map(Line::from).collect();
+
+        frame.render_widget(Paragraph::new(Text::from(left_forms)), left);
+        frame.render_widget(Paragraph::new(Text::from(right_forms)), right);
     }
 }
 
