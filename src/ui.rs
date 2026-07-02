@@ -71,8 +71,26 @@ fn render_recall_mode(frame: &mut Frame, app: &App, root: Rect) {
     render_help(frame, app, help);
 }
 
-fn render_stats_mode(frame: &mut Frame, app: &App, root: Rect) {
-    frame.render_widget(Line::from("Stats"), root);
+fn render_stats_mode(frame: &mut Frame, app: &App, area: Rect) {
+    let lines = vec![
+        Line::from(format!("Adjectives : {}", app.stats.adjectives)),
+        Line::from(format!("Nouns : {}", app.stats.nouns)),
+        Line::from(format!("Verbs : {}", app.stats.verbs)),
+    ];
+
+    let [area] = Layout::horizontal([Constraint::Length(50)])
+        .flex(Flex::Center)
+        .areas(area);
+    let [area] = Layout::vertical([Constraint::Length(5)])
+        .flex(Flex::Center)
+        .areas(area);
+
+    let text = Text::from(lines);
+    let block = Block::bordered()
+        .title(Line::from(" Stats ").centered())
+        .padding(Padding::horizontal(1));
+
+    frame.render_widget(Paragraph::new(text).block(block), area);
 }
 
 fn render_card(frame: &mut Frame, app: &App, area: Rect) {

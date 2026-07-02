@@ -9,7 +9,7 @@ pub struct App {
     reveal: Reveal,
     pub count: usize,
     help: Help,
-    stats: Stats,
+    pub stats: Stats,
     pub mode: Mode,
 }
 
