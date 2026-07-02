@@ -116,8 +116,7 @@ fn render_conjugation(frame: &mut Frame, app: &App, area: Rect) {
             .areas(area);
 
         let block = Block::bordered()
-            .title(Line::from(format!(" {} ", tense.label())).centered())
-            .padding(Padding::left(1));
+            .title(Line::from(format!(" {} ", tense.label())).centered());
         let inner = block.inner(conj_area);
         frame.render_widget(block, conj_area);
 
@@ -130,7 +129,8 @@ fn render_conjugation(frame: &mut Frame, app: &App, area: Rect) {
         let left_forms: Vec<Line> = conj[..3].iter().cloned().map(Line::from).collect();
         let right_forms: Vec<Line> = conj[3..].iter().cloned().map(Line::from).collect();
 
-        frame.render_widget(Paragraph::new(Text::from(left_forms)), left);
+        let left_padding = Block::new().padding(Padding::left(1));
+        frame.render_widget(Paragraph::new(Text::from(left_forms)).block(left_padding), left);
         frame.render_widget(Paragraph::new(Text::from(right_forms)), right);
     }
 }
