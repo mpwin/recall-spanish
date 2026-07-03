@@ -2,7 +2,7 @@ use ratatui::{
     crossterm::event::{self, KeyCode, KeyEvent},
     layout::{Alignment, Constraint, Flex, Layout, Rect},
     text::{Line, Text},
-    widgets::{Block, Padding, Paragraph},
+    widgets::{Block, Cell, Padding, Paragraph, Row, Table},
     DefaultTerminal,
     Frame,
 };
@@ -72,33 +72,39 @@ fn render_recall_mode(frame: &mut Frame, app: &App, root: Rect) {
 }
 
 fn render_stats_mode(frame: &mut Frame, app: &App, area: Rect) {
-    let lines = vec![
-        Line::from(format!("Adjectives : {}", app.stats.adjectives)),
-        Line::from(format!("Nouns : {}", app.stats.nouns.total())),
-        Line::from(format!("    Masculine : {}", app.stats.nouns.masculine)),
-        Line::from(format!("    Feminine : {}", app.stats.nouns.feminine)),
-        Line::from(format!("Verbs : {}", app.stats.verbs.total())),
-        Line::from(format!("    -ar : {}", app.stats.verbs.ar)),
-        Line::from(format!("    -er : {}", app.stats.verbs.er)),
-        Line::from(format!("    -ir : {}", app.stats.verbs.ir)),
-        Line::from(format!("    Regular : {}", app.stats.verbs.regular)),
-        Line::from(format!("    Orthographic : {}", app.stats.verbs.orthographic)),
-        Line::from(format!("    Irregular : {}", app.stats.verbs.irregular)),
+    let [area] = Layout::horizontal([Constraint::Length(30)])
+        .flex(Flex::Center)
+        .areas(area);
+    let [area] = Layout::vertical([Constraint::Length(15)])
+        .flex(Flex::Center)
+        .areas(area);
+
+    let rows = vec![
+        stat_row("Adjectives", app.stats.adjectives),
+        stat_row("Nouns", app.stats.nouns.total()).top_margin(1),
+        stat_row("  Masculine", app.stats.nouns.masculine),
+        stat_row("  Feminine", app.stats.nouns.feminine),
+        stat_row("Verbs", app.stats.verbs.total()).top_margin(1),
+        stat_row("  -ar", app.stats.verbs.ar),
+        stat_row("  -er", app.stats.verbs.er),
+        stat_row("  -ir", app.stats.verbs.ir),
+        stat_row("  Regular", app.stats.verbs.regular),
+        stat_row("  Orthographic", app.stats.verbs.orthographic),
+        stat_row("  Irregular", app.stats.verbs.irregular),
     ];
-
-    let [area] = Layout::horizontal([Constraint::Length(50)])
-        .flex(Flex::Center)
-        .areas(area);
-    let [area] = Layout::vertical([Constraint::Length(13)])
-        .flex(Flex::Center)
-        .areas(area);
-
-    let text = Text::from(lines);
+    let widths = [Constraint::Fill(1), Constraint::Length(5)];
     let block = Block::bordered()
-        .title(Line::from(" Stats ").centered())
+        .title(Line::from(" Vocabulary ").centered())
         .padding(Padding::horizontal(1));
 
-    frame.render_widget(Paragraph::new(text).block(block), area);
+    frame.render_widget(Table::new(rows, widths).block(block), area);
+}
+
+fn stat_row(label: &'static str, count: usize) -> Row<'static> {
+    Row::new([
+        Cell::from(label),
+        Cell::from(Line::from(count.to_string()).alignment(Alignment::Right)),
+    ])
 }
 
 fn render_card(frame: &mut Frame, app: &App, area: Rect) {
