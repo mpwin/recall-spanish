@@ -150,11 +150,11 @@ fn render_help(frame: &mut Frame, app: &App, area: Rect) {
             Line::from("→ : reveal translation/conjugation"),
             Line::from("s : show stats"),
             Line::from("q : quit"),
-            Line::from("h : hide hotkeys"),
+            Line::from("h : hide help"),
         ]
     } else {
         vec![
-            Line::from("h : show hotkeys"),
+            Line::from("h : show help"),
         ]
     };
 
