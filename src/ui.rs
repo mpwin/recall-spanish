@@ -71,42 +71,6 @@ fn render_recall_mode(frame: &mut Frame, app: &App, root: Rect) {
     render_help(frame, app, help);
 }
 
-fn render_stats_mode(frame: &mut Frame, app: &App, area: Rect) {
-    let [area] = Layout::horizontal([Constraint::Length(30)])
-        .flex(Flex::Center)
-        .areas(area);
-    let [area] = Layout::vertical([Constraint::Length(15)])
-        .flex(Flex::Center)
-        .areas(area);
-
-    let rows = vec![
-        stat_row("Adjectives", app.stats.adjectives),
-        stat_row("Nouns", app.stats.nouns.total()).top_margin(1),
-        stat_row("  Masculine", app.stats.nouns.masculine),
-        stat_row("  Feminine", app.stats.nouns.feminine),
-        stat_row("Verbs", app.stats.verbs.total()).top_margin(1),
-        stat_row("  -ar", app.stats.verbs.ar),
-        stat_row("  -er", app.stats.verbs.er),
-        stat_row("  -ir", app.stats.verbs.ir),
-        stat_row("  Regular", app.stats.verbs.regular),
-        stat_row("  Orthographic", app.stats.verbs.orthographic),
-        stat_row("  Irregular", app.stats.verbs.irregular),
-    ];
-    let widths = [Constraint::Fill(1), Constraint::Length(5)];
-    let block = Block::bordered()
-        .title(Line::from(" Vocabulary ").centered())
-        .padding(Padding::horizontal(1));
-
-    frame.render_widget(Table::new(rows, widths).block(block), area);
-}
-
-fn stat_row(label: &'static str, count: usize) -> Row<'static> {
-    Row::new([
-        Cell::from(label),
-        Cell::from(Line::from(count.to_string()).alignment(Alignment::Right)),
-    ])
-}
-
 fn render_card(frame: &mut Frame, app: &App, area: Rect) {
     let vocab = app.current_vocab();
     let category = vocab.category();
@@ -199,6 +163,42 @@ fn render_help(frame: &mut Frame, app: &App, area: Rect) {
     ])
     .areas(area);
     frame.render_widget(Text::from(help_lines), help_area);
+}
+
+fn render_stats_mode(frame: &mut Frame, app: &App, area: Rect) {
+    let [area] = Layout::horizontal([Constraint::Length(30)])
+        .flex(Flex::Center)
+        .areas(area);
+    let [area] = Layout::vertical([Constraint::Length(15)])
+        .flex(Flex::Center)
+        .areas(area);
+
+    let rows = vec![
+        stat_row("Adjectives", app.stats.adjectives),
+        stat_row("Nouns", app.stats.nouns.total()).top_margin(1),
+        stat_row("  Masculine", app.stats.nouns.masculine),
+        stat_row("  Feminine", app.stats.nouns.feminine),
+        stat_row("Verbs", app.stats.verbs.total()).top_margin(1),
+        stat_row("  -ar", app.stats.verbs.ar),
+        stat_row("  -er", app.stats.verbs.er),
+        stat_row("  -ir", app.stats.verbs.ir),
+        stat_row("  Regular", app.stats.verbs.regular),
+        stat_row("  Orthographic", app.stats.verbs.orthographic),
+        stat_row("  Irregular", app.stats.verbs.irregular),
+    ];
+    let widths = [Constraint::Fill(1), Constraint::Length(5)];
+    let block = Block::bordered()
+        .title(Line::from(" Vocabulary ").centered())
+        .padding(Padding::horizontal(1));
+
+    frame.render_widget(Table::new(rows, widths).block(block), area);
+}
+
+fn stat_row(label: &'static str, count: usize) -> Row<'static> {
+    Row::new([
+        Cell::from(label),
+        Cell::from(Line::from(count.to_string()).alignment(Alignment::Right)),
+    ])
 }
 
 #[cfg(test)]
