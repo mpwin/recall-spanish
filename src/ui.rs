@@ -74,14 +74,22 @@ fn render_recall_mode(frame: &mut Frame, app: &App, root: Rect) {
 fn render_stats_mode(frame: &mut Frame, app: &App, area: Rect) {
     let lines = vec![
         Line::from(format!("Adjectives : {}", app.stats.adjectives)),
-        Line::from(format!("Nouns : {}", app.stats.nouns)),
-        Line::from(format!("Verbs : {}", app.stats.verbs)),
+        Line::from(format!("Nouns : {}", app.stats.nouns.total())),
+        Line::from(format!("    Masculine : {}", app.stats.nouns.masculine)),
+        Line::from(format!("    Feminine : {}", app.stats.nouns.feminine)),
+        Line::from(format!("Verbs : {}", app.stats.verbs.total())),
+        Line::from(format!("    -ar : {}", app.stats.verbs.ar)),
+        Line::from(format!("    -er : {}", app.stats.verbs.er)),
+        Line::from(format!("    -ir : {}", app.stats.verbs.ir)),
+        Line::from(format!("    Regular : {}", app.stats.verbs.regular)),
+        Line::from(format!("    Orthographic : {}", app.stats.verbs.orthographic)),
+        Line::from(format!("    Irregular : {}", app.stats.verbs.irregular)),
     ];
 
     let [area] = Layout::horizontal([Constraint::Length(50)])
         .flex(Flex::Center)
         .areas(area);
-    let [area] = Layout::vertical([Constraint::Length(5)])
+    let [area] = Layout::vertical([Constraint::Length(13)])
         .flex(Flex::Center)
         .areas(area);
 
