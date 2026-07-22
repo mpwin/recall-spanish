@@ -113,7 +113,7 @@ impl App {
         }
     }
 
-    pub fn revealed_conjugation(&self) -> Option<(Tense, &[String; 6])> {
+    pub fn revealed_conjugation(&self) -> Option<(Tense, [String; 6])> {
         if matches!(self.reveal, Reveal::Conjugation) {
             match self.current {
                 Card::Tensed { index, tense } => {

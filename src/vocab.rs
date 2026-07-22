@@ -7,6 +7,16 @@ pub enum Ending {
     Ir,
 }
 
+impl Ending {
+    pub fn suffix(self) -> &'static str {
+        match self {
+            Ending::Ar => "ar",
+            Ending::Er => "er",
+            Ending::Ir => "ir",
+        }
+    }
+}
+
 #[derive(Clone, Copy)]
 pub enum Gender {
     Masculine,
@@ -59,11 +69,36 @@ pub struct Verb {
 
 impl Verb {
     pub fn has_conjugation(&self, tense: Tense) -> bool {
+        // TODO when conjugate() is finished
+        // self.conjugation(tense).is_some()
         self.conjugations.contains_key(&tense)
     }
 
-    pub fn conjugation(&self, tense: Tense) -> Option<&[String; 6]> {
-        self.conjugations.get(&tense)
+    pub fn conjugation(&self, tense: Tense) -> Option<[String; 6]> {
+        self.conjugations.get(&tense).cloned().or_else(||
+            matches!(self.regularity, Regularity::Regular).then(||
+                Verb::conjugate(&self.word.spanish, self.ending, tense)
+            )
+        )
+    }
+
+    fn conjugate(word: &str, ending: Ending, tense: Tense) -> [String; 6] {
+        match (tense, ending) {
+            (Tense::Present, Ending::Ar) => {
+                Verb::attach(Verb::stem(word, ending), ["o", "as", "a", "amos", "áis", "an"])
+            }
+            _ => todo!("finish conjugations"),
+        }
+    }
+
+    fn attach(stem: &str, endings: [&str; 6]) -> [String; 6] {
+        endings.map(|ending| format!("{stem}{ending}"))
+    }
+
+    fn stem(word: &str, ending: Ending) -> &str {
+        word.strip_suffix(ending.suffix()).unwrap_or_else(||
+            panic!("verb '{word}' should end in '-{}'", ending.suffix())
+        )
     }
 }
 
