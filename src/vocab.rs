@@ -1,5 +1,7 @@
 use std::collections::HashMap;
 
+use crate::conjugation;
+
 #[derive(Clone, Copy)]
 pub enum Ending {
     Ar,
@@ -68,70 +70,16 @@ pub struct Verb {
 }
 
 impl Verb {
-    pub fn has_conjugation(&self, tense: Tense) -> bool {
-        self.conjugation(tense).is_some()
-    }
-
     pub fn conjugation(&self, tense: Tense) -> Option<[String; 6]> {
         self.conjugations.get(&tense).cloned().or_else(||
             matches!(self.regularity, Regularity::Regular).then(||
-                Verb::conjugate(&self.word.spanish, self.ending, tense)
+                conjugation::conjugate(&self.word.spanish, self.ending, tense)
             )
         )
     }
 
-    fn conjugate(word: &str, ending: Ending, tense: Tense) -> [String; 6] {
-        let stem = Verb::stem(word, ending);
-        let (prefix, endings) = match (tense, ending) {
-            (Tense::Future, Ending::Ar) => {
-                (word, ["é", "ás", "á", "emos", "éis", "án"])
-            }
-            (Tense::Future, Ending::Er) => {
-                (word, ["é", "ás", "á", "emos", "éis", "án"])
-            }
-            (Tense::Future, Ending::Ir) => {
-                (word, ["é", "ás", "á", "emos", "éis", "án"])
-            }
-            (Tense::Imperfect, Ending::Ar) => {
-                (stem, ["aba", "abas", "aba", "ábamos", "abais", "aban"])
-            }
-            (Tense::Imperfect, Ending::Er) => {
-                (stem, ["ía", "ías", "ía", "íamos", "íais", "ían"])
-            }
-            (Tense::Imperfect, Ending::Ir) => {
-                (stem, ["ía", "ías", "ía", "íamos", "íais", "ían"])
-            }
-            (Tense::Present, Ending::Ar) => {
-                (stem, ["o", "as", "a", "amos", "áis", "an"])
-            }
-            (Tense::Present, Ending::Er) => {
-                (stem, ["o", "es", "e", "emos", "éis", "en"])
-            }
-            (Tense::Present, Ending::Ir) => {
-                (stem, ["o", "es", "e", "imos", "ís", "en"])
-            }
-            (Tense::Preterite, Ending::Ar) => {
-                (stem, ["é", "aste", "ó", "amos", "asteis", "aron"])
-            }
-            (Tense::Preterite, Ending::Er) => {
-                (stem, ["í", "iste", "ió", "imos", "isteis", "ieron"])
-            }
-            (Tense::Preterite, Ending::Ir) => {
-                (stem, ["í", "iste", "ió", "imos", "isteis", "ieron"])
-            }
-        };
-
-        Verb::attach(prefix, endings)
-    }
-
-    fn attach(prefix: &str, endings: [&str; 6]) -> [String; 6] {
-        endings.map(|ending| format!("{prefix}{ending}"))
-    }
-
-    fn stem(word: &str, ending: Ending) -> &str {
-        word.strip_suffix(ending.suffix()).unwrap_or_else(||
-            panic!("verb '{word}' should end in '-{}'", ending.suffix())
-        )
+    pub fn has_conjugation(&self, tense: Tense) -> bool {
+        self.conjugation(tense).is_some()
     }
 }
 

@@ -1,4 +1,5 @@
 mod app;
+mod conjugation;
 mod loader;
 mod stats;
 mod ui;
