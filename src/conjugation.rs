@@ -33,3 +33,72 @@ fn stem(verb: &str, ending: Ending) -> &str {
         panic!("verb '{verb}' should end in '-{}'", ending.suffix())
     )
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn conjugates_future_tense() {
+        assert_eq!(
+            conjugate("hablar", Ending::Ar, Tense::Future),
+            ["hablaré", "hablarás", "hablará", "hablaremos", "hablaréis", "hablarán"]
+        );
+        assert_eq!(
+            conjugate("comer", Ending::Er, Tense::Future),
+            ["comeré", "comerás", "comerá", "comeremos", "comeréis", "comerán"]
+        );
+        assert_eq!(
+            conjugate("vivir", Ending::Ir, Tense::Future),
+            ["viviré", "vivirás", "vivirá", "viviremos", "viviréis", "vivirán"]
+        );
+    }
+
+    #[test]
+    fn conjugates_imperfect_tense() {
+        assert_eq!(
+            conjugate("hablar", Ending::Ar, Tense::Imperfect),
+            ["hablaba", "hablabas", "hablaba", "hablábamos", "hablabais", "hablaban"]
+        );
+        assert_eq!(
+            conjugate("comer", Ending::Er, Tense::Imperfect),
+            ["comía", "comías", "comía", "comíamos", "comíais", "comían"]
+        );
+        assert_eq!(
+            conjugate("vivir", Ending::Ir, Tense::Imperfect),
+            ["vivía", "vivías", "vivía", "vivíamos", "vivíais", "vivían"]
+        );
+    }
+
+    #[test]
+    fn conjugates_present_tense() {
+        assert_eq!(
+            conjugate("hablar", Ending::Ar, Tense::Present),
+            ["hablo", "hablas", "habla", "hablamos", "habláis", "hablan"]
+        );
+        assert_eq!(
+            conjugate("comer", Ending::Er, Tense::Present),
+            ["como", "comes", "come", "comemos", "coméis", "comen"]
+        );
+        assert_eq!(
+            conjugate("vivir", Ending::Ir, Tense::Present),
+            ["vivo", "vives", "vive", "vivimos", "vivís", "viven"]
+        );
+    }
+
+    #[test]
+    fn conjugates_preterite_tense() {
+        assert_eq!(
+            conjugate("hablar", Ending::Ar, Tense::Preterite),
+            ["hablé", "hablaste", "habló", "hablamos", "hablasteis", "hablaron"]
+        );
+        assert_eq!(
+            conjugate("comer", Ending::Er, Tense::Preterite),
+            ["comí", "comiste", "comió", "comimos", "comisteis", "comieron"]
+        );
+        assert_eq!(
+            conjugate("vivir", Ending::Ir, Tense::Preterite),
+            ["viví", "viviste", "vivió", "vivimos", "vivisteis", "vivieron"]
+        );
+    }
+}
