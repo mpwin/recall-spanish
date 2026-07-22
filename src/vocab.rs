@@ -52,7 +52,7 @@ impl Tense {
         Tense::Preterite,
     ];
 
-    pub fn label(&self) -> &str {
+    pub fn label(self) -> &'static str {
         match self {
             Tense::Future => "Future",
             Tense::Imperfect => "Imperfect",
@@ -90,7 +90,7 @@ pub enum Vocab {
 }
 
 impl Vocab {
-    pub fn category(&self) -> &str {
+    pub fn category(&self) -> &'static str {
         match self {
             Vocab::Adjective(_) => "Adjective",
             Vocab::Noun(_) => "Noun",
